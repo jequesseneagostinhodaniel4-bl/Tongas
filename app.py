@@ -188,6 +188,8 @@ class FornIn(BaseModel):
     nome:str; telefone:str=""; produto:str=""; preco_compra:float=0
 class CompraIn(BaseModel):
     fornecedor:str; produto:str; qtd:int=1; valor_total:float=0
+class CriarFuncionarioIn(BaseModel):
+    nome:str; telefone:str; email:str=""; bairro:str="Matola"; password:str
 @app.post("/api/register")
 def register(x:Register, d:Session=Depends(dbdep)):
     tel=clean_tel(x.telefone)
@@ -197,8 +199,8 @@ def register(x:Register, d:Session=Depends(dbdep)):
     if len(x.password)<4: raise HTTPException(400,"Senha curta, usa 4+ caracteres.")
     if not x.nome.strip(): raise HTTPException(400,"Mete teu nome para te cadastrares.")
     if not x.bairro.strip(): raise HTTPException(400,"Mete tua localização / bairro para entrega.")
-    tipo=normalizar_tipo(x.tipo)
-    if tipo=="Admin": tipo="Cliente"
+    # SEGURANÇA: Registo público SEMPRE cria Cliente. Ninguém pode criar Funcionário/Admin sozinho.
+    tipo="Cliente"
     u=User(nome=x.nome.strip(),telefone=tel,email=x.email,bairro=x.bairro,tipo=tipo,password_hash=pwd.hash(x.password),is_admin=False)
     d.add(u); d.commit(); log_action(d,u.nome,tipo,"registo",f"{u.nome} - {tel} criou conta {tipo} - Local: {x.bairro} - Email: {x.email}")
     return {"token":make_token(u),"user":{"nome":u.nome,"tipo":u.tipo},"boas_vindas":boas_vindas(u)}
@@ -397,6 +399,16 @@ def excel(d:Session=Depends(dbdep), u:User=Depends(func_only)):
 @app.get("/api/pessoas")
 def pessoas(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     return [{"id":x.id,"nome":x.nome,"telefone":x.telefone,"email":x.email,"bairro":x.bairro,"tipo":x.tipo,"active":x.is_active} for x in d.query(User).all()]
+@app.post("/api/pessoas/criar")
+def criar_funcionario(x:CriarFuncionarioIn, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    tel=clean_tel(x.telefone)
+    if len(tel)<9: raise HTTPException(400,"Telefone inválido.")
+    ex=d.query(User).filter_by(telefone=tel).first()
+    if ex: raise HTTPException(409,"Este número já tem conta.")
+    if len(x.password)<4: raise HTTPException(400,"Senha curta, usa 4+ caracteres.")
+    u=User(nome=x.nome.strip(),telefone=tel,email=x.email,bairro=x.bairro,tipo="Funcionário",password_hash=pwd.hash(x.password),is_admin=False,is_active=True)
+    d.add(u); d.commit(); log_action(d,a.nome,"Admin","funcionario_criado",f"Criou funcionário {u.nome} - {tel}")
+    return {"ok":True,"msg":f"Funcionário {u.nome} criado! Ele entra com {tel} + senha que deste."}
 @app.post("/api/pessoas/{pid}/demitir")
 def demitir(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     u=d.get(User,pid)
