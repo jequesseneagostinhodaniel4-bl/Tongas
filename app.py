@@ -83,6 +83,13 @@ class Fornecedor(Base):
     nome:Mapped[str]=mapped_column(String(120)); telefone:Mapped[str]=mapped_column(String(30), default="")
     produto:Mapped[str]=mapped_column(String(120), default=""); preco_compra:Mapped[float]=mapped_column(Float, default=0)
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
+# NOVO - CORREÇÃO 1: História de Compras
+class Compra(Base):
+    __tablename__="compras"
+    id:Mapped[int]=mapped_column(primary_key=True)
+    fornecedor:Mapped[str]=mapped_column(String(120), default=""); produto:Mapped[str]=mapped_column(String(120), default="")
+    qtd:Mapped[int]=mapped_column(Integer, default=0); valor_total:Mapped[float]=mapped_column(Float, default=0)
+    criado_por:Mapped[str]=mapped_column(String(120), default=""); created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 try: Base.metadata.create_all(engine)
 except Exception as e: print(e)
 def dbdep():
@@ -174,6 +181,8 @@ class PerfilIn(BaseModel):
     nome:str=""; bairro:str=""; email:str=""; foto:str=""
 class FornIn(BaseModel):
     nome:str; telefone:str=""; produto:str=""; preco_compra:float=0
+class CompraIn(BaseModel):
+    fornecedor:str; produto:str; qtd:int=1; valor_total:float=0
 @app.post("/api/register")
 def register(x:Register, d:Session=Depends(dbdep)):
     tel=clean_tel(x.telefone)
@@ -280,6 +289,12 @@ def venda(x:VendaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     v=Venda(cliente=x.cliente,cliente_tel=x.cliente_tel,vendedor=u.nome,produto=p.nome,qtd=x.qtd,preco_unit=p.preco,total=total,valor_pago=valor_pago,troco=troco,custo_total=p.custo*x.qtd,lucro=total-p.custo*x.qtd,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=cod_ent,nome_entidade=nome_ent,estado="Dívida" if "Fiado" in x.pagamento else "Pago")
     d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"venda",f"{p.nome} x{x.qtd} = {total} MT para {x.cliente}")
     return {"ok":True,"total":total,"venda_id":v.id,"codigo_aut":cod_aut}
+# CORREÇÃO 2: Voltar Pagar Dívida
+@app.post("/api/vendas/{vid}/pagar")
+def pagar(vid:int, u:User=Depends(func_only), d:Session=Depends(dbdep)):
+    v=d.get(Venda,vid)
+    if not v: raise HTTPException(404,"Não existe")
+    v.estado="Pago"; d.commit(); log_action(d,u.nome,u.tipo,"pagar_divida",f"Pagou dívida venda #{vid} = {v.total} MT"); return {"ok":True,"msg":"Dívida paga!"}
 @app.post("/api/despesas")
 def desp(x:DespesaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     ds=Despesa(**x.model_dump(),criado_por=u.nome); d.add(ds); d.commit(); log_action(d,u.nome,u.tipo,"despesa",f"{x.descricao} = {x.valor} MT"); return {"ok":True}
@@ -300,11 +315,12 @@ def dash(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
 def historico(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     vendas=d.query(Venda).order_by(Venda.created_at.desc()).limit(200).all()
     pedidos=d.query(Pedido).order_by(Pedido.created_at.desc()).limit(200).all()
+    compras=d.query(Compra).order_by(Compra.created_at.desc()).limit(200).all()
     logs=d.query(Log).order_by(Log.created_at.desc()).limit(300).all()
-    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado} for p in pedidos],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
+    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado} for p in pedidos],"compras":[{"id":c.id,"data":c.created_at.strftime("%d/%m/%Y %H:%M"),"fornecedor":c.fornecedor,"produto":c.produto,"qtd":c.qtd,"total":c.valor_total} for c in compras],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
 @app.post("/api/historico/limpar")
 def limpar_hist(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
-    d.query(Log).delete(); d.query(Venda).delete(); d.query(Pedido).delete(); d.query(Despesa).delete(); d.commit()
+    d.query(Log).delete(); d.query(Venda).delete(); d.query(Pedido).delete(); d.query(Despesa).delete(); d.query(Compra).delete(); d.query(Fecho).delete(); d.commit()
     log_action(d,u.nome,"Admin","limpar_historico","Admin limpou toda história do sistema"); return {"ok":True,"msg":"História limpa!"}
 @app.get("/api/financeiro")
 def fin(u:User=Depends(func_only), d:Session=Depends(dbdep)):
@@ -328,6 +344,8 @@ def excel(d:Session=Depends(dbdep), u:User=Depends(func_only)):
     for v in d.query(Venda).all(): ws.append([v.created_at.strftime("%d/%m/%Y %H:%M"),v.cliente,v.vendedor,v.produto,v.qtd,v.total,v.lucro,v.pagamento,v.estado])
     ws2=wb.create_sheet("Produtos"); ws2.append(["Produto","Categoria","Preco","Custo","Stock"])
     for p in d.query(Product).all(): ws2.append([p.nome,p.categoria,p.preco,p.custo,p.stock])
+    ws3=wb.create_sheet("Compras"); ws3.append(["Data","Fornecedor","Produto","Qtd","Total"])
+    for c in d.query(Compra).all(): ws3.append([c.created_at.strftime("%d/%m/%Y %H:%M"),c.fornecedor,c.produto,c.qtd,c.valor_total])
     buf=io.BytesIO(); wb.save(buf); buf.seek(0)
     return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition":"attachment; filename=tongas_bbq.xlsx"})
 @app.get("/api/pessoas")
@@ -359,6 +377,13 @@ def del_forn(fid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     f=d.get(Fornecedor,fid)
     if f: d.delete(f); d.commit()
     return {"ok":True}
+# NOVO: Registar Compra ao Fornecedor = entra Stock + História de Compras
+@app.post("/api/compras")
+def add_compra(x:CompraIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    c=Compra(**x.model_dump(),criado_por=u.nome); d.add(c)
+    p=d.query(Product).filter_by(nome=x.produto).first()
+    if p: p.stock+=x.qtd
+    d.commit(); log_action(d,u.nome,"Admin","compra",f"Comprou {x.qtd}x {x.produto} de {x.fornecedor} = {x.valor_total} MT"); return {"ok":True,"msg":"Compra registada + Stock atualizado"}
 @app.get("/api/logs")
 def logs(a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     return [{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in d.query(Log).order_by(Log.created_at.desc()).limit(300).all()]
