@@ -134,7 +134,10 @@ async function loadEncomendas(){
   try{
     const l=await api('/api/pedidos/todos');
     $('encomendasList').innerHTML=l.map(x=>{
-      const coords=(x.mapa_link||'').split('query=')[1]||'';
+      let coords='';
+      const m=(x.mapa_link||'').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if(m) coords=m[1]+','+m[2];
+      else coords=(x.mapa_link||'').split('query=')[1]||'';
       const dest=encodeURIComponent(coords||x.localizacao||'');
       return `
       <div class="venda-card"><div class="info"><b>Pedido #${x.id} - ${x.cliente} (${x.telefone})</b>
@@ -144,8 +147,8 @@ async function loadEncomendas(){
         <br><a href="${x.mapa_link}" target="_blank" style="display:inline-block;background:#1a73e8;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">📍 ABRIR LOCALIZAÇÃO EXATA DO CLIENTE</a>
         <a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" style="display:inline-block;background:#34a853;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">🧭 COMO CHEGAR ATÉ ELE</a>
         <br><button onclick="navigator.clipboard.writeText('${x.mapa_link}');alert('Link copiado! Cola no WhatsApp')">📋 Copiar Link</button>
-        <br><iframe src="https://www.google.com/maps?q=${coords}&z=17&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe>
-      `: 'Cliente não mandou localização ❌'} - ${x.data}</span></div>
+        <br><iframe src="https://www.google.com/maps?q=${dest}&z=17&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe>
+      `: (x.localizacao ? `<br><iframe src="https://www.google.com/maps?q=${dest}&z=15&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe><br><span>Cliente não mandou pin exato, mapa mostra o bairro ❌</span>` : 'Cliente não mandou localização ❌')} - ${x.data}</span></div>
       <button onclick="abrirRecibo({id:${x.id},venda_id:${x.venda_id||0}})">🧾 Recibo</button>
       <button onclick="confirmarPedido(${x.id})">✅ Confirmar</button>
       <button onclick="cancelarMeu(${x.id})" style="background:#b00020">❌ Cancelar</button></div>`;
