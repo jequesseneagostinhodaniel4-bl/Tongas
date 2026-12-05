@@ -107,7 +107,6 @@ def normalizar_tipo(t):
     return "Cliente"
 def is_func(u): return u.is_admin or normalizar_tipo(u.tipo)=="Funcionário"
 def boas_vindas(u): return f"Bem-vindo(a) à TONGA'S BBQ, {u.nome}! 🍔 GOOD IS NICE - Obrigado por estares connosco em Matola."
-# FOTOS PROFISSIONAIS - CORRIGIDO: Bolo=bolo, Batatas=batatas, etc + mais produtos
 FOTOS = {
 "Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600",
 "Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
@@ -136,7 +135,6 @@ FOTOS = {
 def foto_auto(nome, foto=""):
     if foto and foto.strip(): return foto.strip()
     n=(nome or "").lower().strip()
-    # Procura palavra mais específica primeiro
     for k,v in sorted(FOTOS.items(), key=lambda x:-len(x[0])):
         if k.lower() in n: return v
     return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
@@ -145,8 +143,11 @@ def init_data():
     try:
         tel=os.getenv("ADMIN_TELEFONE","840000000"); senha_admin=os.getenv("ADMIN_PASSWORD","TongasAdmin2026")
         adm=d.query(User).filter_by(telefone=tel).first()
-        if not adm: d.add(User(nome="Tongas Admin",telefone=tel,tipo="Admin",password_hash=pwd.hash(senha_admin),is_admin=True)); d.commit()
-        else: adm.password_hash=pwd.hash(senha_admin); adm.is_admin=True; adm.is_active=True; d.commit()
+        if not adm:
+            d.add(User(nome="Tongas Admin",telefone=tel,tipo="Admin",password_hash=pwd.hash(senha_admin),is_admin=True)); d.commit()
+        else:
+            # CORRIGIDO: não volta a trocar a senha do Admin no restart
+            adm.is_admin=True; adm.is_active=True; d.commit()
         if d.query(Product).count()==0:
             dados=[("Água","Bebidas",50,25,100),("Batatas Fritas","Comida",180,80,40),("Bolo","Comida",300,150,15),("Batido Pulso Runner","Bebidas",250,120,20),("Sumo Cappy","Bebidas",150,70,30),("Hambúrguer","Comida",350,180,25),("Coca-Cola Lata","Bebidas",120,60,40),("Sumo Natural","Bebidas",200,90,20),("Prego","Comida",300,150,20),("Sanduíche / Sando","Comida",250,120,20),("Frango","Comida",400,200,20),("Sumo","Bebidas",150,70,25)]
             for n,c,p,cu,s in dados: d.add(Product(nome=n,categoria=c,preco=p,custo=cu,stock=s,foto=foto_auto(n)))
