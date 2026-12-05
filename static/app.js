@@ -31,10 +31,6 @@ function aplicarPermissoes(){
     if(eStaff && (v==='carrinho' || v==='meus')) e.style.display='none';
     else e.style.display='';
   });
-  if(eStaff){
-    if($('view-carrinho')) $('view-carrinho').innerHTML='<h2>🚫 Admin / Funcionário não tem Carrinho</h2><p>Encomenda é só para Cliente. Vê as encomendas em <b>Encomendas Clientes</b>.</p>';
-    if($('view-meus')) $('view-meus').innerHTML='<h2>🚫 Admin / Funcionário não tem Meus Pedidos</h2><p>Vê todos os pedidos em <b>Encomendas Clientes</b>.</p>';
-  }
 }
 function aplicarTemaVisual(tema){
   document.body.dataset.tema=tema;
@@ -98,7 +94,7 @@ if($('btnVerSenha')) $('btnVerSenha').onclick=()=>{ const i=$('aSenha'); i.type=
 if($('btnVerSenha2')) $('btnVerSenha2').onclick=()=>{ const i=$('aSenha2'); i.type=i.type==='password'?'text':'password'; $('btnVerSenha2').textContent=i.type==='password'?'Ver':'Esconder'; };
 if($('btnLogout')) $('btnLogout').onclick=()=>{token='';localStorage.removeItem('tongas_token');location.reload()};
 if($('btnLogin')) $('btnLogin').onclick=async()=>{ if(!$('aTel').value||!$('aSenha').value){ $('authMsg').textContent='Mete número + senha.'; return; } try{ const r=await api('/api/login',{method:'POST',body:JSON.stringify({telefone:$('aTel').value,password:$('aSenha').value})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ $('authMsg').textContent=e.message } };
-if($('btnRegister')) $('btnRegister').onclick=async()=>{ const senhaCriar=$('aSenha2').value; const telCriar=$('aTel2').value; const msgEl=$('authMsg2'); if(!$('aNome').value||!telCriar||!senhaCriar||!$('aBairro').value){ msgEl.textContent='Preenche Nome, Número, Localização e Senha. Email também é obrigatório para encomenda.'; return; } try{ const r=await api('/api/register',{method:'POST',body:JSON.stringify({nome:$('aNome').value,telefone:telCriar,email:$('aEmail').value,bairro:$('aBairro').value,tipo:$('aTipo').value,password:senhaCriar})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ msgEl.textContent=e.message; if(e.message.includes('Já tens conta')){ alert('Já tens conta! Vai para Entrar.'); $('tabEntrar').click(); } } };
+if($('btnRegister')) $('btnRegister').onclick=async()=>{ const senhaCriar=$('aSenha2').value; const telCriar=$('aTel2').value; const msgEl=$('authMsg2'); if(!$('aNome').value||!telCriar||!senhaCriar||!$('aBairro').value){ msgEl.textContent='Preenche Nome, Número, Localização e Senha. Email também é obrigatório para encomenda.'; return; } try{ const r=await api('/api/register',{method:'POST',body:JSON.stringify({nome:$('aNome').value,telefone:telCriar,email:$('aEmail').value,bairro:$('aBairro').value,tipo:"Cliente",password:senhaCriar})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ msgEl.textContent=e.message; if(e.message.includes('Já tens conta')){ alert('Já tens conta! Vai para Entrar.'); $('tabEntrar').click(); } } };
 if($('btnLocal')) $('btnLocal').onclick=()=>{
   if(!navigator.geolocation) return alert('Telemóvel não suporta localização');
   alert('Aceita a localização no teu telemóvel...');
@@ -224,6 +220,16 @@ async function delProd(id){ if(confirm('Apagar produto?')){ await api('/api/prod
 async function loadPessoas(){ try{ const l=await api('/api/pessoas'); $('pessoasList').innerHTML=l.map(x=>`<p>${x.nome} (${x.telefone}) - ${x.tipo} - ${x.active?'Ativo ✅':'Demitido / Bloqueado ❌'} <button onclick="demitir(${x.id})">Demitir</button> <button onclick="reativar(${x.id})">Reativar</button></p>`).join(''); }catch(e){} }
 async function demitir(id){ if(!confirm('Demitir esta pessoa? Ela não vai conseguir entrar.')) return; const r=await api('/api/pessoas/'+id+'/demitir',{method:'POST'}); alert(r.msg); loadPessoas(); }
 async function reativar(id){ await api('/api/pessoas/'+id+'/reativar',{method:'POST'}); alert('Reativado'); loadPessoas(); }
+if($('btnCriarFunc')) $('btnCriarFunc').onclick=async()=>{
+  if(!$('funcNome').value || !$('funcTel').value || !$('funcSenha').value){ if($('funcMsg')) $('funcMsg').textContent='Preenche Nome, Número e Senha do funcionário.'; return; }
+  try{
+    const r=await api('/api/pessoas/criar',{method:'POST',body:JSON.stringify({nome:$('funcNome').value,telefone:$('funcTel').value,email:$('funcEmail').value||'',bairro:$('funcBairro').value||'Matola',password:$('funcSenha').value})});
+    alert(r.msg);
+    if($('funcMsg')) $('funcMsg').textContent=r.msg;
+    $('funcNome').value=''; $('funcTel').value=''; $('funcEmail').value=''; $('funcBairro').value=''; $('funcSenha').value='';
+    loadPessoas();
+  }catch(e){ if($('funcMsg')) $('funcMsg').textContent=e.message; alert(e.message); }
+};
 async function loadPainel(){ try{ const h=await api('/api/historico'); if($('histVendas')) $('histVendas').innerHTML=h.vendas.map(v=>`<p>${v.data} - ${v.cliente} - ${v.produto} x${v.qtd} = ${v.total} MT - ${v.pagamento} - ${v.estado} - Vendedor: ${v.vendedor}</p>`).join('')||'<p>Sem vendas</p>'; if($('histPedidos')) $('histPedidos').innerHTML=h.pedidos.map(p=>`<p>Pedido #${p.id} - ${p.data} - ${p.cliente} - ${p.itens} = ${p.total} MT - ${p.estado} - 📍 ${p.localizacao||''} ${p.mapa_link?`<a href="${p.mapa_link}" target="_blank">Maps</a>`:''} ${p.venda_id?`<button onclick="window.open('/api/recibo/venda/${p.venda_id}?token=${token}','_blank')">Recibo</button>`:''}</p>`).join('')||'<p>Sem pedidos</p>'; if($('histCompras')) $('histCompras').innerHTML=(h.compras||[]).map(c=>`<p>${c.data} - Comprou ${c.qtd}x ${c.produto} de ${c.fornecedor} = ${c.total} MT</p>`).join('')||'<p>Sem compras</p>'; if($('histLogs')) $('histLogs').innerHTML=h.logs.map(l=>`<p>${l.data} - ${l.quem} (${l.tipo}) - ${l.acao} - ${l.detalhe}</p>`).join(''); }catch(e){} }
 if($('btnLimparHist')) $('btnLimparHist').onclick=async()=>{ if(!confirm('Limpar TODA história? Vendas, Pedidos, Compras, Logs vão apagar.')) return; await api('/api/historico/limpar',{method:'POST'}); alert('História limpa!'); loadPainel(); };
 if($('btnAddForn')) $('btnAddForn').onclick=async()=>{ await api('/api/fornecedores',{method:'POST',body:JSON.stringify({nome:$('fNome').value,telefone:$('fTel').value,produto:$('fProd').value,preco_compra:parseFloat($('fPreco').value||0)})}); alert('Fornecedor adicionado'); loadForn(); };
