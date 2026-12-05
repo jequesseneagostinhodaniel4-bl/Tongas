@@ -130,3 +130,32 @@ body:not(.logado) #telaBoasVindas{display:none!important}
 body.logado #btnLogout{display:inline-block!important}
 @media(max-width:800px){.db-report{grid-template-columns:1fr}.db-top{grid-template-columns:1fr}.db-gauges{grid-template-columns:repeat(3,1fr)}.db-bottom{grid-template-columns:1fr}.nav{top:110px}}
 @media(max-width:600px){.top{flex-direction:column;text-align:center;padding:12px}.top-actions{margin:0}.nav{justify-content:center;top:auto;position:relative}.grid{grid-template-columns:1fr 1fr}.prod-admin{flex-direction:column;align-items:flex-start}.prod-admin input{width:100%!important}}
+/* CORRIGIR COR DA LETRA - Dashboard / Vendas Recentes - LETRA PRETA VISÍVEL */
+.db-report, .db-main, .db-box, .db-chartbox, .db-kpi, .db-week, .db-top, .db-bottom, .db-linebox {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+.db-report h5, .db-report h4, .db-report p, .db-report span, .db-report small, .db-report b,
+.db-main h5, .db-main p, .db-main span, .db-main small, .db-main b,
+.db-box h5, .db-box p, .db-box span, .db-box b,
+.db-chartbox h5, .db-chartbox p, .db-chartbox span, .db-chartbox b,
+.db-kpi small, .db-kpi b, .db-kpi span,
+.db-week h5, .db-week p, .db-week span, .db-week b,
+.db-linebox h5, .db-linebox p, .db-linebox span,
+.db-sec-title {
+  color: #111111 !important;
+}
+.db-row, #recentes, #recentes div, #recentes span, #recentes b {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #eeeeee !important;
+}
+#recentes { background: #ffffff !important; border: 1px solid #eeeeee !important; min-height: 40px; }
+.db-row a { color: #7a1f3d !important; font-weight: 800; }
+.db-bar span, .db-bar b { color: #111111 !important; }
+.db-gauge p { color: #111111 !important; font-weight: 700; }
+.db-gauge .donut span { color: #111111 !important; background: #ffffff !important; }
+.db-left h4 { color: #7a1f3d !important; }
+footer { color: #111111 !important; background: #ffffff !important; }
+.venda-card, .prod-admin, #histVendas, #histPedidos, #histCompras, #histLogs, #pessoasList, #fornList, #meusList, #encomendasList { color: #111111 !important; }
+.venda-card .info span, .venda-card .info b { color: #111111 !important; }
