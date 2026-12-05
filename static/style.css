@@ -2,8 +2,6 @@
 :root{--orange:#ff6a00;--dark:#0f0f0f;--card:#171717;--line:#222;--muted:#9a9a9a}
 body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#0f0f0f;color:#fff;line-height:1.5}
 body[data-tema="branco"]{background:#f4f4f5;color:#111}
-
-/* TOPO PROFISSIONAL */
 .top{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#000;border-bottom:1px solid #222;position:sticky;top:0;z-index:20}
 body[data-tema="branco"] .top{background:#fff;color:#111;border-color:#e5e5e5}
 .logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--orange);background:#ff6a00}
@@ -13,15 +11,12 @@ body[data-tema="branco"] .top p{color:#666}
 .top-actions{margin-left:auto;display:flex;gap:8px;flex-shrink:0;align-items:center}
 .top-actions button{background:#222;color:#fff;border:1px solid #333;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
 body[data-tema="branco"] .top-actions button{background:#f1f1f1;color:#111;border-color:#e5e5e5}
-
-/* MENU PROFISSIONAL - pílulas finas, não bloco laranja */
 .nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 22px;background:#141414;border-bottom:1px solid #222;position:sticky;top:80px;z-index:15}
 body[data-tema="branco"] .nav{background:#fff;border-color:#e5e5e5}
 .nav button{background:transparent;color:#ddd;border:1px solid #2a2a2a;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
 body[data-tema="branco"] .nav button{color:#333;border-color:#e5e5e5;background:transparent}
 .nav button:hover{background:#fff;color:#000;border-color:#fff}
 .nav button.active{background:var(--orange);color:#fff;border-color:var(--orange)}
-
 button{background:var(--orange);color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px}
 button:hover{filter:brightness(1.1)}
 button:active{transform:scale(.98)}
@@ -37,8 +32,6 @@ body[data-tema="branco"] .hero{background:#111;color:#fff}
 input,select{width:100%;padding:12px 14px;margin:6px 0;border-radius:10px;border:1px solid #2a2a2a;background:#111;color:#fff;font-size:14px;outline:none}
 input:focus,select:focus{border-color:var(--orange)}
 body[data-tema="branco"] input,body[data-tema="branco"] select{background:#fff;color:#111;border-color:#ddd}
-
-/* PRODUTOS - cartões bonitos */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .prod{background:#1e1e1e;border:1px solid #262626;border-radius:16px;overflow:hidden;padding-bottom:14px;text-align:left;transition:.2s}
 .prod:hover{transform:translateY(-3px);border-color:#444}
@@ -54,8 +47,6 @@ body[data-tema="branco"] .prod .price,body[data-tema="branco"] .price{color:#111
 .muted{color:#888;font-size:13px}
 footer{text-align:center;padding:20px;color:#666;font-size:13px}
 body[data-tema="branco"] footer{color:#888}
-
-/* LOGIN */
 .auth-wrap{display:flex;justify-content:center;padding:30px 10px}
 .auth-card{background:#fff!important;color:#111;width:100%;max-width:420px;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .auth-top{display:flex;justify-content:flex-end}
@@ -73,8 +64,6 @@ body[data-tema="branco"] footer{color:#888}
 .btn-ver{position:absolute!important;right:6px!important;top:10px!important;background:#f1f1f1!important;color:#111!important;padding:6px 12px!important;border-radius:16px!important;font-size:12px;width:auto!important}
 .btn-entrar{width:100%!important;background:#111!important;padding:14px!important;border-radius:12px!important;font-size:16px;margin-top:6px}
 .auth-card #authMsg,.auth-card #authMsg2{color:#c00;text-align:center;font-size:13px}
-
-/* TELA 2 - BOAS-VINDAS COM NOME */
 .boas-tela{display:flex;justify-content:center;align-items:center;padding:30px 12px;min-height:70vh}
 .boas-card{background:#171717;border:1px solid #222;border-radius:20px;padding:32px 24px;text-align:center;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 body[data-tema="branco"] .boas-card{background:#fff;border-color:#e5e5e5}
@@ -86,8 +75,6 @@ body[data-tema="branco"] .boas-card{background:#fff;border-color:#e5e5e5}
 .btn-entrar-sistema{width:100%!important;background:#ff6a00!important;padding:15px!important;border-radius:12px!important;font-size:16px}
 .btn-sair-boas{width:100%!important;background:transparent!important;color:#888!important;border:1px solid #333!important;margin-top:10px;padding:12px!important;border-radius:12px!important}
 body[data-tema="branco"] .btn-sair-boas{color:#666!important;border-color:#ddd!important}
-
-/* VENDAS / ADMIN - CARTÕES COM FOTO */
 .prod-admin,.venda-card{background:#1f1f1f;padding:14px;border-radius:12px;margin:8px 0;border:1px solid #2a2a2a;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 body[data-tema="branco"] .prod-admin,body[data-tema="branco"] .venda-card{background:#f8f8f8;border-color:#e5e5e5}
 .prod-admin img,.venda-card img{width:64px;height:64px;object-fit:cover;border-radius:10px}
@@ -100,15 +87,11 @@ body[data-tema="branco"] .venda-card .info span{color:#666}
 #histVendas,#histPedidos,#histCompras,#histLogs,#pessoasList,#fornList,#meusList,#recentes{background:#1a1a1a;padding:12px;border-radius:12px;border:1px solid #222}
 body[data-tema="branco"] #histVendas,body[data-tema="branco"] #histPedidos,body[data-tema="branco"] #histCompras,body[data-tema="branco"] #histLogs,body[data-tema="branco"] #pessoasList,body[data-tema="branco"] #fornList,body[data-tema="branco"] #meusList{background:#fff;border-color:#e5e5e5}
 #histVendas p,#histPedidos p,#histCompras p,#histLogs p,#pessoasList p,#fornList p,#meusList p{border-bottom:1px solid #2a2a2a;padding:10px 0;margin:0;font-size:13px}
-
-/* FOTO - BOTÕES BONITOS */
 .btn-foto{display:inline-block;background:#222;border:1px solid #333;color:#fff;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer;margin:8px 0;font-size:13px}
 body[data-tema="branco"] .btn-foto{background:#f1f1f1;color:#111;border-color:#ddd}
 #perfilFoto{box-shadow:0 4px 14px rgba(0,0,0,.35);border:3px solid var(--orange)}
 #view-perfil{text-align:center}
 #view-perfil input{max-width:420px;margin-left:auto;margin-right:auto}
-
-/* DASHBOARD */
 .db-report{display:grid;grid-template-columns:170px 1fr;gap:10px;background:#fdf6e8;color:#111;padding:10px;border-radius:12px}
 .db-left h4{margin:12px 0 6px;font-size:13px;color:#7a1f3d;border-bottom:2px solid #7a1f3d;padding-bottom:2px}
 .db-chipgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
@@ -139,8 +122,6 @@ body[data-tema="branco"] .btn-foto{background:#f1f1f1;color:#111;border-color:#d
 .db-box{margin-top:12px;background:#fdf6e8;padding:10px;border-radius:6px}
 .db-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:12px}
 .db-row a{color:#7a1f3d;font-weight:800}
-
-/* SEPARAÇÃO 3 TELAS */
 body.logado #auth{display:none!important}
 body:not(.logado) #nav{display:none!important}
 body:not(.logado) .view{display:none!important}
