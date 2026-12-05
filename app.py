@@ -25,88 +25,66 @@ class Base(DeclarativeBase): pass
 class User(Base):
     __tablename__="users"
     id:Mapped[int]=mapped_column(primary_key=True)
-    nome:Mapped[str]=mapped_column(String(120))
-    telefone:Mapped[str]=mapped_column(String(30), unique=True, index=True)
-    email:Mapped[str]=mapped_column(String(180), default="")
-    foto:Mapped[str]=mapped_column(Text, default="")
-    bairro:Mapped[str]=mapped_column(String(80), default="Matola")
-    tipo:Mapped[str]=mapped_column(String(30), default="Cliente")
-    password_hash:Mapped[str]=mapped_column(String(255))
-    is_admin:Mapped[bool]=mapped_column(Boolean, default=False)
-    is_active:Mapped[bool]=mapped_column(Boolean, default=True)
-    tema:Mapped[str]=mapped_column(String(20), default="preto")
+    nome:Mapped[str]=mapped_column(String(120)); telefone:Mapped[str]=mapped_column(String(30), unique=True, index=True)
+    email:Mapped[str]=mapped_column(String(180), default=""); foto:Mapped[str]=mapped_column(Text, default="")
+    bairro:Mapped[str]=mapped_column(String(80), default="Matola"); tipo:Mapped[str]=mapped_column(String(30), default="Cliente")
+    password_hash:Mapped[str]=mapped_column(String(255)); is_admin:Mapped[bool]=mapped_column(Boolean, default=False)
+    is_active:Mapped[bool]=mapped_column(Boolean, default=True); tema:Mapped[str]=mapped_column(String(20), default="preto")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Product(Base):
     __tablename__="products"
     id:Mapped[int]=mapped_column(primary_key=True)
-    nome:Mapped[str]=mapped_column(String(120))
-    categoria:Mapped[str]=mapped_column(String(60), default="Comida")
-    preco:Mapped[float]=mapped_column(Float, default=0)
-    custo:Mapped[float]=mapped_column(Float, default=0)
-    stock:Mapped[int]=mapped_column(Integer, default=0)
-    stock_minimo:Mapped[int]=mapped_column(Integer, default=5)
-    foto:Mapped[str]=mapped_column(Text, default="")
-    disponivel:Mapped[bool]=mapped_column(Boolean, default=True)
-    updated_by:Mapped[str]=mapped_column(String(120), default="")
-    updated_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
+    nome:Mapped[str]=mapped_column(String(120)); categoria:Mapped[str]=mapped_column(String(60), default="Comida")
+    preco:Mapped[float]=mapped_column(Float, default=0); custo:Mapped[float]=mapped_column(Float, default=0)
+    stock:Mapped[int]=mapped_column(Integer, default=0); stock_minimo:Mapped[int]=mapped_column(Integer, default=5)
+    foto:Mapped[str]=mapped_column(Text, default=""); disponivel:Mapped[bool]=mapped_column(Boolean, default=True)
+    updated_by:Mapped[str]=mapped_column(String(120), default=""); updated_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Venda(Base):
     __tablename__="vendas"
     id:Mapped[int]=mapped_column(primary_key=True)
-    cliente:Mapped[str]=mapped_column(String(120), default="Cliente Balcao")
-    cliente_tel:Mapped[str]=mapped_column(String(30), default="")
-    vendedor:Mapped[str]=mapped_column(String(120), default="")
-    produto:Mapped[str]=mapped_column(String(120))
-    qtd:Mapped[int]=mapped_column(Integer, default=1)
-    preco_unit:Mapped[float]=mapped_column(Float, default=0)
-    total:Mapped[float]=mapped_column(Float, default=0)
-    valor_pago:Mapped[float]=mapped_column(Float, default=0)
-    troco:Mapped[float]=mapped_column(Float, default=0)
-    custo_total:Mapped[float]=mapped_column(Float, default=0)
-    lucro:Mapped[float]=mapped_column(Float, default=0)
-    pagamento:Mapped[str]=mapped_column(String(40), default="Dinheiro")
-    codigo_aut:Mapped[str]=mapped_column(String(20), default="")
-    codigo_entidade:Mapped[str]=mapped_column(String(20), default="")
-    nome_entidade:Mapped[str]=mapped_column(String(30), default="")
-    estado:Mapped[str]=mapped_column(String(30), default="Pago")
+    cliente:Mapped[str]=mapped_column(String(120), default="Cliente Balcao"); cliente_tel:Mapped[str]=mapped_column(String(30), default="")
+    vendedor:Mapped[str]=mapped_column(String(120), default=""); produto:Mapped[str]=mapped_column(String(120))
+    qtd:Mapped[int]=mapped_column(Integer, default=1); preco_unit:Mapped[float]=mapped_column(Float, default=0)
+    total:Mapped[float]=mapped_column(Float, default=0); valor_pago:Mapped[float]=mapped_column(Float, default=0)
+    troco:Mapped[float]=mapped_column(Float, default=0); custo_total:Mapped[float]=mapped_column(Float, default=0)
+    lucro:Mapped[float]=mapped_column(Float, default=0); pagamento:Mapped[str]=mapped_column(String(40), default="Dinheiro")
+    codigo_aut:Mapped[str]=mapped_column(String(20), default=""); codigo_entidade:Mapped[str]=mapped_column(String(20), default="")
+    nome_entidade:Mapped[str]=mapped_column(String(30), default=""); estado:Mapped[str]=mapped_column(String(30), default="Pago")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Pedido(Base):
     __tablename__="pedidos"
     id:Mapped[int]=mapped_column(primary_key=True)
-    cliente:Mapped[str]=mapped_column(String(120))
-    telefone:Mapped[str]=mapped_column(String(30), default="")
-    itens:Mapped[str]=mapped_column(Text, default="")
-    total:Mapped[float]=mapped_column(Float, default=0)
-    pagamento:Mapped[str]=mapped_column(String(40), default="Dinheiro")
-    estado:Mapped[str]=mapped_column(String(30), default="Confirmado")
+    cliente:Mapped[str]=mapped_column(String(120)); telefone:Mapped[str]=mapped_column(String(30), default="")
+    itens:Mapped[str]=mapped_column(Text, default=""); total:Mapped[float]=mapped_column(Float, default=0)
+    pagamento:Mapped[str]=mapped_column(String(40), default="Dinheiro"); estado:Mapped[str]=mapped_column(String(30), default="Confirmado")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Despesa(Base):
     __tablename__="despesas"
     id:Mapped[int]=mapped_column(primary_key=True)
-    descricao:Mapped[str]=mapped_column(String(180))
-    valor:Mapped[float]=mapped_column(Float, default=0)
-    categoria:Mapped[str]=mapped_column(String(60), default="Geral")
-    criado_por:Mapped[str]=mapped_column(String(120), default="")
+    descricao:Mapped[str]=mapped_column(String(180)); valor:Mapped[float]=mapped_column(Float, default=0)
+    categoria:Mapped[str]=mapped_column(String(60), default="Geral"); criado_por:Mapped[str]=mapped_column(String(120), default="")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Fecho(Base):
     __tablename__="fechos"
     id:Mapped[int]=mapped_column(primary_key=True)
-    data:Mapped[str]=mapped_column(String(20))
-    vendas_total:Mapped[float]=mapped_column(Float, default=0)
-    n_pedidos:Mapped[int]=mapped_column(Integer, default=0)
-    despesas_total:Mapped[float]=mapped_column(Float, default=0)
-    resultado:Mapped[float]=mapped_column(Float, default=0)
-    confirmado_por:Mapped[str]=mapped_column(String(120), default="")
+    data:Mapped[str]=mapped_column(String(20)); vendas_total:Mapped[float]=mapped_column(Float, default=0)
+    n_pedidos:Mapped[int]=mapped_column(Integer, default=0); despesas_total:Mapped[float]=mapped_column(Float, default=0)
+    resultado:Mapped[float]=mapped_column(Float, default=0); confirmado_por:Mapped[str]=mapped_column(String(120), default="")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Log(Base):
     __tablename__="logs"
     id:Mapped[int]=mapped_column(primary_key=True)
-    quem:Mapped[str]=mapped_column(String(120), default="")
-    tipo:Mapped[str]=mapped_column(String(30), default="")
-    acao:Mapped[str]=mapped_column(String(80))
-    detalhe:Mapped[str]=mapped_column(Text, default="")
+    quem:Mapped[str]=mapped_column(String(120), default=""); tipo:Mapped[str]=mapped_column(String(30), default="")
+    acao:Mapped[str]=mapped_column(String(80)); detalhe:Mapped[str]=mapped_column(Text, default="")
+    created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
+class Fornecedor(Base):
+    __tablename__="fornecedores"
+    id:Mapped[int]=mapped_column(primary_key=True)
+    nome:Mapped[str]=mapped_column(String(120)); telefone:Mapped[str]=mapped_column(String(30), default="")
+    produto:Mapped[str]=mapped_column(String(120), default=""); preco_compra:Mapped[float]=mapped_column(Float, default=0)
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 try: Base.metadata.create_all(engine)
-except Exception as e: print("create_all erro:", e)
+except Exception as e: print(e)
 def dbdep():
     d=SessionLocal()
     try: yield d
@@ -122,7 +100,13 @@ def normalizar_tipo(t):
     if "admin" in t: return "Admin"
     return "Cliente"
 def is_func(u): return u.is_admin or normalizar_tipo(u.tipo)=="Funcionário"
-FOTOS = {"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400","Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400","Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=400","Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400","Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400","Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400","Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400","Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=400","Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400","Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400"}
+def boas_vindas(u): return f"Bem-vindo(a) à TONGA'S BBQ, {u.nome}! 🍔 GOOD IS NICE - Obrigado por estares connosco em Matola."
+FOTOS = {"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400","Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400","Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=400","Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400","Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400","Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400","Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400","Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=400","Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400","Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400","Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=400","Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"}
+def foto_auto(nome, foto=""):
+    if foto: return foto
+    for k,v in FOTOS.items():
+        if k.lower() in (nome or "").lower() or (nome or "").lower() in k.lower(): return v
+    return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"
 def init_data():
     d=SessionLocal()
     try:
@@ -131,14 +115,13 @@ def init_data():
         if not adm: d.add(User(nome="Tongas Admin",telefone=tel,tipo="Admin",password_hash=pwd.hash(senha_admin),is_admin=True)); d.commit()
         else: adm.password_hash=pwd.hash(senha_admin); adm.is_admin=True; adm.is_active=True; d.commit()
         if d.query(Product).count()==0:
-            dados=[("Água","Bebidas",50,25,100,FOTOS["Água"]),("Batatas Fritas","Comida",180,80,40,FOTOS["Batatas Fritas"]),("Batido Pulso Runner","Bebidas",250,120,20,FOTOS["Batido Pulso Runner"]),("Sumo Cappy","Bebidas",150,70,30,FOTOS["Sumo Cappy"]),("Hambúrguer","Comida",350,180,25,FOTOS["Hambúrguer"]),("Coca-Cola Lata","Bebidas",120,60,40,FOTOS["Coca-Cola Lata"]),("Sumo Natural","Bebidas",200,90,20,FOTOS["Sumo Natural"]),("Prego","Comida",300,150,20,FOTOS["Prego"]),("Sanduíche / Sando","Comida",250,120,20,FOTOS["Sanduíche / Sando"]),("Sumo","Bebidas",150,70,25,FOTOS["Sumo"])]
-            for n,c,p,cu,s,f in dados: d.add(Product(nome=n,categoria=c,preco=p,custo=cu,stock=s,foto=f))
+            dados=[("Água","Bebidas",50,25,100),("Batatas Fritas","Comida",180,80,40),("Batido Pulso Runner","Bebidas",250,120,20),("Sumo Cappy","Bebidas",150,70,30),("Hambúrguer","Comida",350,180,25),("Coca-Cola Lata","Bebidas",120,60,40),("Sumo Natural","Bebidas",200,90,20),("Prego","Comida",300,150,20),("Sanduíche / Sando","Comida",250,120,20),("Sumo","Bebidas",150,70,25)]
+            for n,c,p,cu,s in dados: d.add(Product(nome=n,categoria=c,preco=p,custo=cu,stock=s,foto=foto_auto(n)))
             d.commit()
         for p in d.query(Product).all():
-            if not p.foto or p.foto.startswith("/static/img/"):
-                if p.nome in FOTOS: p.foto=FOTOS[p.nome]
+            if not p.foto or p.foto.startswith("/static/img/"): p.foto=foto_auto(p.nome)
         d.commit()
-    except Exception as e: print("init_data erro:",e); d.rollback()
+    except Exception as e: print(e); d.rollback()
     finally: d.close()
 try: init_data()
 except Exception as e: print(e)
@@ -166,15 +149,19 @@ if os.path.isdir("static"): app.mount("/static", StaticFiles(directory="static")
 @app.get("/", response_class=HTMLResponse)
 def home():
     if os.path.exists("static/index.html"): return open("static/index.html", encoding="utf-8").read()
-    return "<h1>TONGA'S BBQ - A funcionar!</h1>"
+    return "<h1>TONGA'S BBQ</h1>"
 @app.get("/api/health")
-def health(): return {"status":"ok","app":"TONGAS BBQ","db":DBURL}
+def health(): return {"status":"ok","app":"TONGAS BBQ"}
 class Register(BaseModel):
     nome:str; telefone:str; email:str=""; bairro:str="Matola"; tipo:str="Cliente"; password:str
 class Login(BaseModel):
     telefone:str; password:str
 class ProdIn(BaseModel):
     nome:str; categoria:str="Comida"; preco:float=0; custo:float=0; stock:int=0; stock_minimo:int=5; foto:str=""; disponivel:bool=True
+class PrecoIn(BaseModel):
+    preco:float
+class StockIn(BaseModel):
+    qtd:int
 class VendaIn(BaseModel):
     produto_id:int; qtd:int=1; cliente:str="Cliente Balcão"; cliente_tel:str=""; pagamento:str="Dinheiro"; valor_pago:float=0
 class PedidoIn(BaseModel):
@@ -185,18 +172,20 @@ class SenhaIn(BaseModel):
     antiga:str; nova:str
 class PerfilIn(BaseModel):
     nome:str=""; bairro:str=""; email:str=""; foto:str=""
+class FornIn(BaseModel):
+    nome:str; telefone:str=""; produto:str=""; preco_compra:float=0
 @app.post("/api/register")
 def register(x:Register, d:Session=Depends(dbdep)):
     tel=clean_tel(x.telefone)
     if len(tel)<9: raise HTTPException(400,"Telefone inválido.")
     ex=d.query(User).filter_by(telefone=tel).first()
-    if ex: raise HTTPException(409,"Já tens conta! Não podes criar novamente. Só adiciona o teu número e senha para entrar.")
+    if ex: raise HTTPException(409,"Já tens conta! Vai para Entrar e mete número + senha.")
     if len(x.password)<4: raise HTTPException(400,"Senha curta, usa 4+ caracteres.")
     tipo=normalizar_tipo(x.tipo)
     if tipo=="Admin": tipo="Cliente"
     u=User(nome=x.nome.strip(),telefone=tel,email=x.email,bairro=x.bairro,tipo=tipo,password_hash=pwd.hash(x.password),is_admin=False)
     d.add(u); d.commit(); log_action(d,u.nome,tipo,"registo",f"{u.nome} - {tel} criou conta {tipo}")
-    return {"token":make_token(u),"user":{"nome":u.nome,"tipo":u.tipo}}
+    return {"token":make_token(u),"user":{"nome":u.nome,"tipo":u.tipo},"boas_vindas":boas_vindas(u)}
 @app.post("/api/login")
 def login(x:Login, d:Session=Depends(dbdep)):
     tel=clean_tel(x.telefone); u=d.query(User).filter_by(telefone=tel).first()
@@ -204,47 +193,59 @@ def login(x:Login, d:Session=Depends(dbdep)):
     try: ok=pwd.verify(x.password,u.password_hash)
     except Exception: ok=False
     if not ok: raise HTTPException(401,"Telefone ou senha errada.")
-    if not u.is_active: raise HTTPException(403,"Conta bloqueada. Fala com o Admin.")
+    if not u.is_active: raise HTTPException(403,"Conta bloqueada / Demitido. Fala com o Admin.")
     log_action(d,u.nome,u.tipo,"login","Entrou")
-    return {"token":make_token(u),"user":{"nome":u.nome,"tipo":u.tipo,"is_admin":u.is_admin}}
+    return {"token":make_token(u),"user":{"nome":u.nome,"tipo":u.tipo,"is_admin":u.is_admin},"boas_vindas":boas_vindas(u)}
 @app.get("/api/me")
 def me(u:User=Depends(current_user)):
-    return {"id":u.id,"nome":u.nome,"telefone":u.telefone,"email":u.email,"foto":u.foto,"bairro":u.bairro,"tipo":u.tipo,"is_admin":u.is_admin,"tema":u.tema}
+    return {"id":u.id,"nome":u.nome,"telefone":u.telefone,"email":u.email,"foto":u.foto,"bairro":u.bairro,"tipo":u.tipo,"is_admin":u.is_admin,"tema":u.tema,"boas_vindas":boas_vindas(u)}
 @app.put("/api/me")
 def upd_me(x:PerfilIn, u:User=Depends(current_user), d:Session=Depends(dbdep)):
     if x.nome: u.nome=x.nome
     if x.bairro: u.bairro=x.bairro
     if x.email: u.email=x.email
     if x.foto: u.foto=x.foto
-    d.commit(); return {"ok":True,"msg":"Perfil atualizado!"}
+    d.commit(); return {"ok":True,"msg":"Perfil atualizado! Foto trocada."}
 @app.post("/api/me/senha")
 def senha(x:SenhaIn, u:User=Depends(current_user), d:Session=Depends(dbdep)):
     try: ok=pwd.verify(x.antiga,u.password_hash)
     except Exception: ok=False
     if not ok: raise HTTPException(401,"Senha antiga errada.")
     if len(x.nova)<4: raise HTTPException(400,"Nova senha muito curta")
-    u.password_hash=pwd.hash(x.nova); d.commit(); log_action(d,u.nome,u.tipo,"senha_trocada","Trocou senha")
-    return {"ok":True,"msg":"Senha trocada!"}
+    u.password_hash=pwd.hash(x.nova); d.commit(); log_action(d,u.nome,u.tipo,"senha_trocada","Trocou senha"); return {"ok":True,"msg":"Senha trocada!"}
 @app.post("/api/tema")
 def tema(tema:str=Query("preto"), u:User=Depends(current_user), d:Session=Depends(dbdep)):
     u.tema="branco" if tema=="branco" else "preto"; d.commit(); return {"ok":True,"tema":u.tema}
 @app.get("/api/products")
 def products(u:User=Depends(current_user), d:Session=Depends(dbdep)):
-    return [{"id":p.id,"nome":p.nome,"categoria":p.categoria,"preco":p.preco,"custo":p.custo if is_func(u) else 0,"stock":p.stock,"stock_minimo":p.stock_minimo,"foto":p.foto,"disponivel":p.disponivel,"alerta":p.stock<=p.stock_minimo} for p in d.query(Product).order_by(Product.nome).all()]
+    is_admin=u.is_admin
+    return [{"id":p.id,"nome":p.nome,"categoria":p.categoria,"preco":p.preco,"custo":p.custo if is_admin else 0,"stock":p.stock if is_admin or is_func(u) else 999,"stock_minimo":p.stock_minimo if is_admin else 0,"foto":p.foto,"disponivel":p.disponivel,"alerta":p.stock<=p.stock_minimo} for p in d.query(Product).order_by(Product.nome).all()]
 @app.post("/api/products")
 def add_p(x:ProdIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
-    p=Product(**x.model_dump()); p.updated_by=u.nome; d.add(p); d.commit(); log_action(d,u.nome,"Admin","produto_criar",x.nome); return {"ok":True}
+    data=x.model_dump(); data["foto"]=foto_auto(x.nome, x.foto)
+    p=Product(**data); p.updated_by=u.nome; d.add(p); d.commit(); log_action(d,u.nome,"Admin","produto_criar",f"{x.nome} - Preço {x.preco} MT - Stock {x.stock} - Foto automática"); return {"ok":True,"msg":"Produto adicionado! Foto automática."}
 @app.put("/api/products/{pid}")
 def edit_p(pid:int, x:ProdIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     p=d.get(Product,pid)
     if not p: raise HTTPException(404,"Não existe")
     for k,v in x.model_dump().items(): setattr(p,k,v)
-    p.updated_by=u.nome; p.updated_at=agora(); d.commit(); return {"ok":True}
+    if not x.foto: p.foto=foto_auto(p.nome)
+    p.updated_by=u.nome; p.updated_at=agora(); d.commit(); log_action(d,u.nome,"Admin","produto_editar",f"Editou {p.nome} - Preço {p.preco}"); return {"ok":True}
+@app.post("/api/products/{pid}/preco")
+def mudar_preco(pid:int, x:PrecoIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    p=d.get(Product,pid)
+    if not p: raise HTTPException(404,"Não existe")
+    antigo=p.preco; p.preco=x.preco; d.commit(); log_action(d,u.nome,"Admin","preco_mudado",f"{p.nome}: {antigo} MT -> {x.preco} MT"); return {"ok":True,"msg":f"Preço de {p.nome} mudado para {x.preco} MT"}
+@app.post("/api/products/{pid}/stock")
+def mudar_stock(pid:int, x:StockIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    p=d.get(Product,pid)
+    if not p: raise HTTPException(404,"Não existe")
+    p.stock+=x.qtd; d.commit(); log_action(d,u.nome,"Admin","stock",f"{p.nome}: Stock agora {p.stock} (adicionou {x.qtd})"); return {"ok":True,"stock":p.stock}
 @app.delete("/api/products/{pid}")
 def del_p(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     p=d.get(Product,pid)
     if not p: raise HTTPException(404,"Não existe")
-    d.delete(p); d.commit(); return {"ok":True}
+    d.delete(p); d.commit(); log_action(d,a.nome,"Admin","produto_apagar",p.nome); return {"ok":True}
 @app.get("/api/pedidos/meus")
 def meus_pedidos(u:User=Depends(current_user), d:Session=Depends(dbdep)):
     lista=d.query(Pedido).filter_by(telefone=u.telefone).order_by(Pedido.created_at.desc()).all() if not is_func(u) else d.query(Pedido).order_by(Pedido.created_at.desc()).all()
@@ -263,8 +264,8 @@ def criar_pedido(x:PedidoIn, u:User=Depends(current_user), d:Session=Depends(dbd
     cod_aut=str(random.randint(100000,999999)) if "M-PESA" in x.pagamento.upper() or "E-MOLA" in x.pagamento.upper() else ""
     ent="MPESA" if "M-PESA" in x.pagamento.upper() else ("E-MOLA" if "E-MOLA" in x.pagamento.upper() else "")
     v=Venda(cliente=u.nome,cliente_tel=u.telefone,vendedor="Online",produto="Pedido #"+str(ped.id),qtd=sum(int(i.get("qtd",1)) for i in x.itens),preco_unit=total,total=total,valor_pago=total,troco=0,custo_total=custo_total,lucro=total-custo_total,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=ent,nome_entidade=ent,estado="Pago")
-    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"pedido",ped.itens)
-    return {"ok":True,"id":ped.id,"venda_id":v.id,"total":total,"msg":f"Pedido #{ped.id} confirmado! Total {total} MT"}
+    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"pedido",f"Pedido #{ped.id}: {ped.itens} = {total} MT")
+    return {"ok":True,"id":ped.id,"venda_id":v.id,"total":total,"msg":f"✅ Pedido #{ped.id} confirmado! Total {total} MT. Obrigado {u.nome}, vais receber confirmação. TONGA'S BBQ"}
 @app.post("/api/vendas")
 def venda(x:VendaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     p=d.get(Product,x.produto_id)
@@ -277,18 +278,13 @@ def venda(x:VendaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     elif "VISA" in pag or "CARTAO" in pag: cod_aut=str(random.randint(100000,999999)); cod_ent="VISA"; nome_ent="VISA"
     else: cod_aut=""; cod_ent=""; nome_ent=""
     v=Venda(cliente=x.cliente,cliente_tel=x.cliente_tel,vendedor=u.nome,produto=p.nome,qtd=x.qtd,preco_unit=p.preco,total=total,valor_pago=valor_pago,troco=troco,custo_total=p.custo*x.qtd,lucro=total-p.custo*x.qtd,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=cod_ent,nome_entidade=nome_ent,estado="Dívida" if "Fiado" in x.pagamento else "Pago")
-    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"venda",f"{p.nome} x{x.qtd} = {total} MT")
+    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"venda",f"{p.nome} x{x.qtd} = {total} MT para {x.cliente}")
     return {"ok":True,"total":total,"venda_id":v.id,"codigo_aut":cod_aut}
-@app.post("/api/vendas/{vid}/pagar")
-def pagar(vid:int, u:User=Depends(func_only), d:Session=Depends(dbdep)):
-    v=d.get(Venda,vid)
-    if not v: raise HTTPException(404,"Não existe")
-    v.estado="Pago"; d.commit(); return {"ok":True}
 @app.post("/api/despesas")
 def desp(x:DespesaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     ds=Despesa(**x.model_dump(),criado_por=u.nome); d.add(ds); d.commit(); log_action(d,u.nome,u.tipo,"despesa",f"{x.descricao} = {x.valor} MT"); return {"ok":True}
 @app.get("/api/dashboard")
-def dash(u:User=Depends(func_only), d:Session=Depends(dbdep)):
+def dash(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     vendas=d.query(Venda).all(); produtos=d.query(Product).all(); users=d.query(User).all(); despesas=d.query(Despesa).all(); hoje=date.today()
     def soma(dia):
         vs=[x for x in vendas if x.created_at.date()==dia]; ds=[x for x in despesas if x.created_at.date()==dia]
@@ -300,6 +296,16 @@ def dash(u:User=Depends(func_only), d:Session=Depends(dbdep)):
     por_pag={}
     for v in vendas: por_pag[v.pagamento]=por_pag.get(v.pagamento,0)+v.total
     return {"hoje":ult7[-1],"grafico":ult7,"mais_vendidos":[{"produto":k,"qtd":v} for k,v in mais],"por_pagamento":por_pag,"totais":{"clientes":len([x for x in users if x.tipo=="Cliente"]),"funcionarios":len([x for x in users if normalizar_tipo(x.tipo)=="Funcionário"]),"produtos":len(produtos),"indisponiveis":len([p for p in produtos if not p.disponivel or p.stock<=0]),"vendas_total":sum(v.total for v in vendas),"lucro_liquido":sum(v.total for v in vendas)-sum(x.valor for x in despesas),"dividas":sum(v.total for v in vendas if v.estado=="Dívida")},"recentes":[{"id":v.id,"cliente":v.cliente,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado,"data":v.created_at.strftime("%d/%m %H:%M")} for v in sorted(vendas, key=lambda x:x.created_at, reverse=True)[:20]],"alertas":[f"ACABOU: {p.nome}" if p.stock<=0 else f"ESTÁ A ACABAR: {p.nome} - só tem {p.stock}" for p in produtos if p.stock<=p.stock_minimo]}
+@app.get("/api/historico")
+def historico(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    vendas=d.query(Venda).order_by(Venda.created_at.desc()).limit(200).all()
+    pedidos=d.query(Pedido).order_by(Pedido.created_at.desc()).limit(200).all()
+    logs=d.query(Log).order_by(Log.created_at.desc()).limit(300).all()
+    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado} for p in pedidos],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
+@app.post("/api/historico/limpar")
+def limpar_hist(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    d.query(Log).delete(); d.query(Venda).delete(); d.query(Pedido).delete(); d.query(Despesa).delete(); d.commit()
+    log_action(d,u.nome,"Admin","limpar_historico","Admin limpou toda história do sistema"); return {"ok":True,"msg":"História limpa!"}
 @app.get("/api/financeiro")
 def fin(u:User=Depends(func_only), d:Session=Depends(dbdep)):
     vendas=d.query(Venda).order_by(Venda.created_at.desc()).limit(300).all(); despesas=d.query(Despesa).order_by(Despesa.created_at.desc()).limit(300).all()
@@ -308,44 +314,51 @@ def fin(u:User=Depends(func_only), d:Session=Depends(dbdep)):
 def fecho(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     hoje=date.today(); vs=[x for x in d.query(Venda).all() if x.created_at.date()==hoje]; ds=[x for x in d.query(Despesa).all() if x.created_at.date()==hoje]
     tv=sum(x.total for x in vs); td=sum(x.valor for x in ds)
-    f=Fecho(data=hoje.isoformat(),vendas_total=tv,n_pedidos=len(vs),despesas_total=td,resultado=tv-td,confirmado_por=u.nome); d.add(f); d.commit(); log_action(d,u.nome,"Admin","fecho",f"Fecho {hoje} = {tv-td} MT")
-    return {"ok":True,"data":hoje.strftime("%d/%m/%Y"),"vendas_total":tv,"n_pedidos":len(vs),"despesas_total":td,"resultado":tv-td,"por_pagamento":{p:sum(x.total for x in vs if x.pagamento==p) for p in set(x.pagamento for x in vs)}}
+    f=Fecho(data=hoje.isoformat(),vendas_total=tv,n_pedidos=len(vs),despesas_total=td,resultado=tv-td,confirmado_por=u.nome); d.add(f); d.commit(); log_action(d,u.nome,"Admin","fecho",f"Fecho {hoje} = {tv-td} MT"); return {"ok":True,"data":hoje.strftime("%d/%m/%Y"),"vendas_total":tv,"n_pedidos":len(vs),"despesas_total":td,"resultado":tv-td}
 @app.get("/api/recibo/venda/{vid}", response_class=HTMLResponse)
 def recibo(vid:int, d:Session=Depends(dbdep), u:User=Depends(current_user)):
     v=d.get(Venda,vid)
     if not v: raise HTTPException(404,"Não existe")
     if not is_func(u) and v.cliente_tel!=u.telefone and v.cliente!=u.nome: raise HTTPException(403,"Não podes ver recibo de outra pessoa.")
     num=f"{v.id:05d}"; data=v.created_at.strftime("%d/%m/%Y"); hora=v.created_at.strftime("%H:%M:%S")
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Recibo {num}</title><style>@page{{size:80mm auto;margin:0}} *{{margin:0;padding:0}} body{{width:80mm;font-family:'Courier New',monospace;color:#000;background:#fff;padding:8px}} .center{{text-align:center}}.left{{text-align:left}}h1{{font-size:22px}}h2{{font-size:18px}} p{{font-size:16px;line-height:1.4}} .big{{font-size:18px;font-weight:bold}} hr{{border:none;border-top:1px dashed #000;margin:6px 0}} button{{display:block;width:100%;padding:12px;background:#000;color:#fff;border:0;margin:10px 0;font-size:16px}} @media print{{button{{display:none}}}} </style></head><body><div class="center"><h1>TONGA'S BBQ</h1><p>Matola - Moçambique<br>Tel: 840000000<br>Terminal: 001<br>Data: {data} Hora: {hora}</p></div><hr><div class="center"><p class="big">Receipt number: {num}</p></div><hr><div class="center"><h2>COMPRA</h2></div><hr><div class="left"><p>Cliente: {v.cliente}</p><p>Telemovel: {v.cliente_tel}</p><p>Produto: {v.produto}</p><p>Quantidade: {v.qtd}</p><p>Preço Unit.: {v.preco_unit:.2f} MT</p><p>Pagamento: {v.pagamento}</p><p>Codigo Aut: {v.codigo_aut or '------'}</p><p>Codigo Entidade: {v.codigo_entidade or '------'}</p><p>Nome Entidade: {v.nome_entidade or '------'}</p></div><hr><div class="left"><p class="big">MONTANTE: {v.total:.2f} MT</p><p>Valor Pago: {v.valor_pago:.2f} MT</p><p>Troco: {v.troco:.2f} MT</p></div><hr><div class="center"><p class="big">APROVADA</p><p>RESP CODE: 000</p></div><hr><div class="center"><p class="big">COPIA DO CLIENTE</p><p>Obrigado pela preferência!</p></div><br><p>Assinatura Cliente: __________________</p><br><p>Assinatura Caixa: __________________</p><button onclick="window.print()">Imprimir / Guardar PDF</button></body></html>"""
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Recibo {num}</title><style>@page{{size:80mm auto;margin:0}} *{{margin:0;padding:0}} body{{width:80mm;font-family:'Courier New',monospace;color:#000;background:#fff;padding:8px}} .center{{text-align:center}} p{{font-size:16px;line-height:1.4}} .big{{font-size:18px;font-weight:bold}} hr{{border:none;border-top:1px dashed #000;margin:6px 0}} button{{display:block;width:100%;padding:12px;background:#000;color:#fff;border:0;margin:10px 0}} @media print{{button{{display:none}}}} </style></head><body><div class="center"><h1>TONGA'S BBQ</h1><p>Matola<br>Data: {data} Hora: {hora}</p></div><hr><p class="big">Receipt: {num}</p><p>Cliente: {v.cliente}</p><p>Produto: {v.produto}</p><p>Qtd: {v.qtd} - Preço: {v.preco_unit} MT</p><p>Pagamento: {v.pagamento}</p><p>Codigo Aut: {v.codigo_aut or '------'}</p><p class="big">MONTANTE: {v.total} MT | Pago: {v.valor_pago} MT | Troco: {v.troco} MT</p><p class="big">APROVADA - COPIA DO CLIENTE</p><button onclick="window.print()">Imprimir</button></body></html>"""
 @app.get("/api/export/excel")
 def excel(d:Session=Depends(dbdep), u:User=Depends(func_only)):
     wb=openpyxl.Workbook(); ws=wb.active; ws.title="Vendas"; ws.append(["Data","Cliente","Vendedor","Produto","Qtd","Total MT","Lucro MT","Pagamento","Estado"])
     for v in d.query(Venda).all(): ws.append([v.created_at.strftime("%d/%m/%Y %H:%M"),v.cliente,v.vendedor,v.produto,v.qtd,v.total,v.lucro,v.pagamento,v.estado])
     ws2=wb.create_sheet("Produtos"); ws2.append(["Produto","Categoria","Preco","Custo","Stock"])
     for p in d.query(Product).all(): ws2.append([p.nome,p.categoria,p.preco,p.custo,p.stock])
-    ws3=wb.create_sheet("Despesas"); ws3.append(["Data","Descricao","Valor","Categoria"])
-    for x in d.query(Despesa).all(): ws3.append([x.created_at.strftime("%d/%m/%Y %H:%M"),x.descricao,x.valor,x.categoria])
     buf=io.BytesIO(); wb.save(buf); buf.seek(0)
     return StreamingResponse(buf, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition":"attachment; filename=tongas_bbq.xlsx"})
 @app.get("/api/pessoas")
-def pessoas(u:User=Depends(func_only), d:Session=Depends(dbdep)):
-    lista=d.query(User).all() if u.is_admin else d.query(User).filter_by(tipo="Cliente").all()
-    return [{"id":x.id,"nome":x.nome,"telefone":x.telefone,"email":x.email,"bairro":x.bairro,"tipo":x.tipo,"active":x.is_active} for x in lista]
-@app.post("/api/pessoas/{pid}/desativar")
-def desativar(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
+def pessoas(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    return [{"id":x.id,"nome":x.nome,"telefone":x.telefone,"email":x.email,"bairro":x.bairro,"tipo":x.tipo,"active":x.is_active} for x in d.query(User).all()]
+@app.post("/api/pessoas/{pid}/demitir")
+def demitir(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     u=d.get(User,pid)
-    if not u or u.is_admin: raise HTTPException(400,"Não podes desativar o Admin")
-    u.is_active=False; d.commit(); return {"ok":True}
+    if not u or u.is_admin: raise HTTPException(400,"Não podes demitir o Admin")
+    u.is_active=False; d.commit(); log_action(d,a.nome,"Admin","demitir",f"Demitiu {u.nome} ({u.tipo}) - {u.telefone}"); return {"ok":True,"msg":f"{u.nome} demitido / bloqueado"}
 @app.post("/api/pessoas/{pid}/reativar")
 def reativar(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     u=d.get(User,pid)
     if not u: raise HTTPException(404,"Não existe")
-    u.is_active=True; d.commit(); return {"ok":True}
+    u.is_active=True; d.commit(); log_action(d,a.nome,"Admin","reativar",f"Reativou {u.nome}"); return {"ok":True}
 @app.delete("/api/pessoas/{pid}")
 def apagar_pessoa(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     u=d.get(User,pid)
     if not u or u.is_admin: raise HTTPException(400,"Não podes apagar o Admin")
     d.delete(u); d.commit(); return {"ok":True}
+@app.get("/api/fornecedores")
+def list_forn(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    return [{"id":x.id,"nome":x.nome,"telefone":x.telefone,"produto":x.produto,"preco_compra":x.preco_compra} for x in d.query(Fornecedor).all()]
+@app.post("/api/fornecedores")
+def add_forn(x:FornIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    f=Fornecedor(**x.model_dump()); d.add(f); d.commit(); log_action(d,u.nome,"Admin","fornecedor",f"Adicionou fornecedor {x.nome} - {x.produto}"); return {"ok":True}
+@app.delete("/api/fornecedores/{fid}")
+def del_forn(fid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
+    f=d.get(Fornecedor,fid)
+    if f: d.delete(f); d.commit()
+    return {"ok":True}
 @app.get("/api/logs")
 def logs(a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     return [{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in d.query(Log).order_by(Log.created_at.desc()).limit(300).all()]
