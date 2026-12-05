@@ -8,6 +8,7 @@ body[data-tema="branco"] .top{background:#fff;color:#111}
 .nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#1a1a1a;position:sticky;top:0;z-index:10}
 body[data-tema="branco"] .nav{background:#e8e8e8}
 button{background:#ff6a00;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+button:active{transform:scale(0.98)}
 main{max-width:1100px;margin:auto;padding:16px}
 .card,.view{background:#1e1e1e;padding:16px;border-radius:12px;margin-bottom:16px}
 body[data-tema="branco"] .card,body[data-tema="branco"] .view{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.1)}
@@ -17,9 +18,9 @@ body[data-tema="branco"] input,body[data-tema="branco"] select{background:#fff;c
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .prod{background:#262626;border-radius:12px;overflow:hidden;padding-bottom:12px;text-align:center}
 body[data-tema="branco"] .prod{background:#f9f9f9}
-.prod img{width:100%;height:170px;object-fit:cover;display:block}
+.prod img{width:100%;height:170px;object-fit:cover;display:block;background:#333}
 .prod h3,.prod p{padding:0 12px;margin:6px 0}.price{color:#ff6a00;font-size:20px;font-weight:800}
-.hidden{display:none}.muted{opacity:.75;font-size:13px}.welcome{background:#ff6a00;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:14px;font-size:16px}
+.hidden{display:none!important}.muted{opacity:.75;font-size:13px}.welcome{background:#ff6a00;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:800;margin-bottom:14px;font-size:16px}
 footer{text-align:center;padding:16px;opacity:.8}
 .auth-wrap{display:flex;justify-content:center;padding:20px 10px}
 .auth-card{background:#fff!important;color:#111;width:100%;max-width:420px;border-radius:24px;padding:18px 20px 24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -32,6 +33,10 @@ footer{text-align:center;padding:16px;opacity:.8}
 .btn-entrar{width:100%!important;background:#111!important;padding:14px!important;border-radius:14px!important;font-size:17px;margin-top:6px}
 .auth-card #authMsg,.auth-card #authMsg2{color:#c00;text-align:center;font-size:14px}
 .prod-admin{background:#262626;padding:12px;border-radius:10px;margin:8px 0}body[data-tema="branco"] .prod-admin{background:#eee}
+.prod-admin input{width:auto!important;display:inline-block;margin:4px 2px}
+#histVendas,#histPedidos,#histCompras,#histLogs,#pessoasList,#fornList,#meusList,#recentes{background:#262626;padding:12px;border-radius:10px;margin-bottom:12px}
+body[data-tema="branco"] #histVendas,body[data-tema="branco"] #histPedidos,body[data-tema="branco"] #histCompras,body[data-tema="branco"] #histLogs,body[data-tema="branco"] #pessoasList,body[data-tema="branco"] #fornList,body[data-tema="branco"] #meusList{background:#f5f5f5}
+#histVendas p,#histPedidos p,#histCompras p,#histLogs p,#pessoasList p,#fornList p,#meusList p{border-bottom:1px solid #444;padding:8px 0;margin:0;font-size:13px}
 .db-report{display:grid;grid-template-columns:170px 1fr;gap:10px;background:#fdf6e8;color:#111;padding:10px;border-radius:10px}
 .db-left h4{margin:12px 0 6px;font-size:13px;color:#7a1f3d;border-bottom:2px solid #7a1f3d;padding-bottom:2px}
 .db-chipgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.db-chipgrid button{padding:6px 2px;font-size:11px;border-radius:4px}
@@ -45,5 +50,12 @@ footer{text-align:center;padding:16px;opacity:.8}
 .db-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}.db-chartbox{background:#fdf6e8;padding:10px;border-radius:6px}
 .db-bar{display:flex;align-items:center;gap:6px;font-size:11px;margin:6px 0}.db-bar .track{flex:1;background:#eee;height:14px;border-radius:4px;overflow:hidden}.db-bar .fill{height:100%;background:#7a1f3d}.db-bar .fill.y{background:#e6a817}
 .db-box{margin-top:12px;background:#fdf6e8;padding:10px;border-radius:6px}.db-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:12px}.db-row a{color:#7a1f3d;font-weight:800}
+/* CORREÇÃO FINAL - SEPARAÇÃO LOGIN / MENU - O QUE FALTAVA */
+body.logado #auth{display:none!important}
+body:not(.logado) #nav{display:none!important}
+body:not(.logado) #boasVindas{display:none!important}
+body:not(.logado) .view{display:none!important}
+body:not(.logado) #auth{display:flex!important}
+body.logado #btnLogout{display:inline-block!important}
 @media(max-width:800px){.db-report{grid-template-columns:1fr}.db-top{grid-template-columns:1fr}.db-gauges{grid-template-columns:repeat(3,1fr)}.db-bottom{grid-template-columns:1fr}}
-@media(max-width:600px){.top{flex-direction:column;text-align:center}.top-actions{margin:0}}
+@media(max-width:600px){.top{flex-direction:column;text-align:center}.top-actions{margin:0}.nav{justify-content:center}.prod-admin input{width:100%!important}}
