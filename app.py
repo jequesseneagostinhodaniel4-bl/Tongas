@@ -83,7 +83,6 @@ class Fornecedor(Base):
     nome:Mapped[str]=mapped_column(String(120)); telefone:Mapped[str]=mapped_column(String(30), default="")
     produto:Mapped[str]=mapped_column(String(120), default=""); preco_compra:Mapped[float]=mapped_column(Float, default=0)
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
-# NOVO - CORREÇÃO 1: História de Compras
 class Compra(Base):
     __tablename__="compras"
     id:Mapped[int]=mapped_column(primary_key=True)
@@ -108,12 +107,39 @@ def normalizar_tipo(t):
     return "Cliente"
 def is_func(u): return u.is_admin or normalizar_tipo(u.tipo)=="Funcionário"
 def boas_vindas(u): return f"Bem-vindo(a) à TONGA'S BBQ, {u.nome}! 🍔 GOOD IS NICE - Obrigado por estares connosco em Matola."
-FOTOS = {"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400","Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400","Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=400","Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400","Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400","Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400","Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400","Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=400","Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400","Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400","Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=400","Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400"}
+# FOTOS PROFISSIONAIS - CORRIGIDO: Bolo=bolo, Batatas=batatas, etc + mais produtos
+FOTOS = {
+"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600",
+"Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
+"Batatas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
+"Bolo":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600",
+"Bolo de Chocolate":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600",
+"Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600",
+"Batido":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600",
+"Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
+"Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
+"Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600",
+"Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600",
+"Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600",
+"Coca":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600",
+"Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=600",
+"Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600",
+"Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600",
+"Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600",
+"Frango Assado":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600",
+"Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600",
+"Cachorro":"https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=600",
+"Churrasco":"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600",
+"Arroz":"https://images.unsplash.com/photo-1516684732162-798a0062be99?w=600",
+"Peixe":"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600"
+}
 def foto_auto(nome, foto=""):
-    if foto: return foto
-    for k,v in FOTOS.items():
-        if k.lower() in (nome or "").lower() or (nome or "").lower() in k.lower(): return v
-    return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"
+    if foto and foto.strip(): return foto.strip()
+    n=(nome or "").lower().strip()
+    # Procura palavra mais específica primeiro
+    for k,v in sorted(FOTOS.items(), key=lambda x:-len(x[0])):
+        if k.lower() in n: return v
+    return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
 def init_data():
     d=SessionLocal()
     try:
@@ -122,7 +148,7 @@ def init_data():
         if not adm: d.add(User(nome="Tongas Admin",telefone=tel,tipo="Admin",password_hash=pwd.hash(senha_admin),is_admin=True)); d.commit()
         else: adm.password_hash=pwd.hash(senha_admin); adm.is_admin=True; adm.is_active=True; d.commit()
         if d.query(Product).count()==0:
-            dados=[("Água","Bebidas",50,25,100),("Batatas Fritas","Comida",180,80,40),("Batido Pulso Runner","Bebidas",250,120,20),("Sumo Cappy","Bebidas",150,70,30),("Hambúrguer","Comida",350,180,25),("Coca-Cola Lata","Bebidas",120,60,40),("Sumo Natural","Bebidas",200,90,20),("Prego","Comida",300,150,20),("Sanduíche / Sando","Comida",250,120,20),("Sumo","Bebidas",150,70,25)]
+            dados=[("Água","Bebidas",50,25,100),("Batatas Fritas","Comida",180,80,40),("Bolo","Comida",300,150,15),("Batido Pulso Runner","Bebidas",250,120,20),("Sumo Cappy","Bebidas",150,70,30),("Hambúrguer","Comida",350,180,25),("Coca-Cola Lata","Bebidas",120,60,40),("Sumo Natural","Bebidas",200,90,20),("Prego","Comida",300,150,20),("Sanduíche / Sando","Comida",250,120,20),("Frango","Comida",400,200,20),("Sumo","Bebidas",150,70,25)]
             for n,c,p,cu,s in dados: d.add(Product(nome=n,categoria=c,preco=p,custo=cu,stock=s,foto=foto_auto(n)))
             d.commit()
         for p in d.query(Product).all():
@@ -289,7 +315,6 @@ def venda(x:VendaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     v=Venda(cliente=x.cliente,cliente_tel=x.cliente_tel,vendedor=u.nome,produto=p.nome,qtd=x.qtd,preco_unit=p.preco,total=total,valor_pago=valor_pago,troco=troco,custo_total=p.custo*x.qtd,lucro=total-p.custo*x.qtd,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=cod_ent,nome_entidade=nome_ent,estado="Dívida" if "Fiado" in x.pagamento else "Pago")
     d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"venda",f"{p.nome} x{x.qtd} = {total} MT para {x.cliente}")
     return {"ok":True,"total":total,"venda_id":v.id,"codigo_aut":cod_aut}
-# CORREÇÃO 2: Voltar Pagar Dívida
 @app.post("/api/vendas/{vid}/pagar")
 def pagar(vid:int, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     v=d.get(Venda,vid)
@@ -377,7 +402,6 @@ def del_forn(fid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     f=d.get(Fornecedor,fid)
     if f: d.delete(f); d.commit()
     return {"ok":True}
-# NOVO: Registar Compra ao Fornecedor = entra Stock + História de Compras
 @app.post("/api/compras")
 def add_compra(x:CompraIn, u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     c=Compra(**x.model_dump(),criado_por=u.nome); d.add(c)
