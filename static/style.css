@@ -84,8 +84,8 @@ body[data-tema="branco"] .prod-admin,body[data-tema="branco"] .venda-card{backgr
 .venda-card .info b{display:block}
 .venda-card .info span{color:#aaa;font-size:13px}
 body[data-tema="branco"] .venda-card .info span{color:#666}
-#histVendas,#histPedidos,#histCompras,#histLogs,#pessoasList,#fornList,#meusList,#recentes{background:#1a1a1a;padding:12px;border-radius:12px;border:1px solid #222}
-body[data-tema="branco"] #histVendas,body[data-tema="branco"] #histPedidos,body[data-tema="branco"] #histCompras,body[data-tema="branco"] #histLogs,body[data-tema="branco"] #pessoasList,body[data-tema="branco"] #fornList,body[data-tema="branco"] #meusList{background:#fff;border-color:#e5e5e5}
+#histVendas,#histPedidos,#histCompras,#histLogs,#pessoasList,#fornList,#meusList,#recentes,#encomendasList{background:#1a1a1a;padding:12px;border-radius:12px;border:1px solid #222}
+body[data-tema="branco"] #histVendas,body[data-tema="branco"] #histPedidos,body[data-tema="branco"] #histCompras,body[data-tema="branco"] #histLogs,body[data-tema="branco"] #pessoasList,body[data-tema="branco"] #fornList,body[data-tema="branco"] #meusList,body[data-tema="branco"] #encomendasList{background:#fff;border-color:#e5e5e5}
 #histVendas p,#histPedidos p,#histCompras p,#histLogs p,#pessoasList p,#fornList p,#meusList p{border-bottom:1px solid #2a2a2a;padding:10px 0;margin:0;font-size:13px}
 .btn-foto{display:inline-block;background:#222;border:1px solid #333;color:#fff;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer;margin:8px 0;font-size:13px}
 body[data-tema="branco"] .btn-foto{background:#f1f1f1;color:#111;border-color:#ddd}
@@ -108,7 +108,7 @@ body[data-tema="branco"] .btn-foto{background:#f1f1f1;color:#111;border-color:#d
 .db-weekbars{display:flex;align-items:flex-end;gap:6px;height:70px;justify-content:center}
 .db-weekbars div{width:22px;background:#e6a817}
 .db-sec-title{margin:14px 0 8px;font-size:13px;text-align:center}
-.db-gauges{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.db-gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
 .db-gauge{text-align:center}
 .db-gauge .donut{width:90px;height:90px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(#7a1f3d 0 var(--p),#eee var(--p) 100%)}
 .db-gauge .donut span{background:#fff;color:#111;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center}
