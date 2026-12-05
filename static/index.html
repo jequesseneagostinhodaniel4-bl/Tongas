@@ -1,161 +1,39 @@
-*{box-sizing:border-box}
-:root{--orange:#ff6a00;--dark:#0f0f0f;--card:#171717;--line:#222;--muted:#9a9a9a}
-body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#0f0f0f;color:#fff;line-height:1.5}
-body[data-tema="branco"]{background:#f4f4f5;color:#111}
-.top{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#000;border-bottom:1px solid #222;position:sticky;top:0;z-index:20}
-body[data-tema="branco"] .top{background:#fff;color:#111;border-color:#e5e5e5}
-.logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--orange);background:#ff6a00}
-.top h1{font-size:22px;margin:0;letter-spacing:1px;font-weight:900}
-.top p{margin:2px 0 0;font-size:12px;color:#aaa}
-body[data-tema="branco"] .top p{color:#666}
-.top-actions{margin-left:auto;display:flex;gap:8px;flex-shrink:0;align-items:center}
-.top-actions button{background:#222;color:#fff;border:1px solid #333;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
-body[data-tema="branco"] .top-actions button{background:#f1f1f1;color:#111;border-color:#e5e5e5}
-.nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 22px;background:#141414;border-bottom:1px solid #222;position:sticky;top:80px;z-index:15}
-body[data-tema="branco"] .nav{background:#fff;border-color:#e5e5e5}
-.nav button{background:transparent;color:#ddd;border:1px solid #2a2a2a;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
-body[data-tema="branco"] .nav button{color:#333;border-color:#e5e5e5;background:transparent}
-.nav button:hover{background:#fff;color:#000;border-color:#fff}
-.nav button.active{background:var(--orange);color:#fff;border-color:var(--orange)}
-button{background:var(--orange);color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px}
-button:hover{filter:brightness(1.1)}
-button:active{transform:scale(.98)}
-main{max-width:1180px;margin:auto;padding:20px}
-.card,.view{background:#171717;padding:20px;border-radius:16px;margin-bottom:16px;border:1px solid #222}
-body[data-tema="branco"] .card,body[data-tema="branco"] .view{background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.08);border-color:#e5e5e5}
-h2{font-size:22px;margin:0 0 14px;font-weight:800}
-h3{font-size:16px;margin:18px 0 10px}
-.hero{background:linear-gradient(90deg,#000,#1a0f00);padding:24px;border-radius:16px;margin-bottom:16px;border:1px solid #222;color:#fff}
-.hero h2{font-size:26px;margin:0}
-.hero p{color:#aaa;margin:6px 0 12px}
-body[data-tema="branco"] .hero{background:#111;color:#fff}
-input,select{width:100%;padding:12px 14px;margin:6px 0;border-radius:10px;border:1px solid #2a2a2a;background:#111;color:#fff;font-size:14px;outline:none}
-input:focus,select:focus{border-color:var(--orange)}
-body[data-tema="branco"] input,body[data-tema="branco"] select{background:#fff;color:#111;border-color:#ddd}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.prod{background:#1e1e1e;border:1px solid #262626;border-radius:16px;overflow:hidden;padding-bottom:14px;text-align:left;transition:.2s}
-.prod:hover{transform:translateY(-3px);border-color:#444}
-body[data-tema="branco"] .prod{background:#fff;border-color:#e5e5e5}
-.prod img{width:100%;height:170px;object-fit:cover;display:block;background:#333}
-.prod h3{padding:0 14px;margin:10px 0 2px;font-size:16px}
-.prod p{padding:0 14px;margin:2px 0;color:#aaa;font-size:13px}
-body[data-tema="branco"] .prod p{color:#666}
-.prod .price,.price{color:#fff;font-size:18px;font-weight:800;padding:0 14px;margin:8px 0}
-body[data-tema="branco"] .prod .price,body[data-tema="branco"] .price{color:#111}
-.prod button{margin:0 14px;width:calc(100% - 28px);border-radius:10px}
-.hidden{display:none!important}
-.muted{color:#888;font-size:13px}
-footer{text-align:center;padding:20px;color:#666;font-size:13px}
-body[data-tema="branco"] footer{color:#888}
-.auth-wrap{display:flex;justify-content:center;padding:30px 10px}
-.auth-card{background:#fff!important;color:#111;width:100%;max-width:420px;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-.auth-top{display:flex;justify-content:flex-end}
-.btn-escuro{background:#111!important;color:#fff!important;padding:8px 16px!important;border-radius:20px!important;font-size:13px}
-.auth-logo{width:60px;height:60px;background:var(--orange);color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:6px auto}
-.auth-title{text-align:center;margin:8px 0 2px;font-size:28px;letter-spacing:1px;color:#111}
-.auth-sub{text-align:center;margin:0;color:#888;font-size:13px}
-.auth-data{text-align:center;margin:8px 0 14px;color:#b89a5a;font-size:13px}
-.auth-tabs{display:flex;background:#f1f1f1;border-radius:30px;padding:4px;margin-bottom:16px}
-.tab{flex:1;border:0;background:transparent!important;color:#111!important;padding:10px!important;border-radius:24px!important;font-weight:700;cursor:pointer}
-.tab.active{background:#111!important;color:#fff!important}
-.auth-card input,.auth-card select{background:#fff!important;color:#111!important;border:1px solid #e5e5e5!important;border-radius:12px!important;padding:13px!important}
-.senha-wrap{position:relative}
-.senha-wrap input{padding-right:75px!important}
-.btn-ver{position:absolute!important;right:6px!important;top:10px!important;background:#f1f1f1!important;color:#111!important;padding:6px 12px!important;border-radius:16px!important;font-size:12px;width:auto!important}
-.btn-entrar{width:100%!important;background:#111!important;padding:14px!important;border-radius:12px!important;font-size:16px;margin-top:6px}
-.auth-card #authMsg,.auth-card #authMsg2{color:#c00;text-align:center;font-size:13px}
-.boas-tela{display:flex;justify-content:center;align-items:center;padding:30px 12px;min-height:70vh}
-.boas-card{background:#171717;border:1px solid #222;border-radius:20px;padding:32px 24px;text-align:center;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-body[data-tema="branco"] .boas-card{background:#fff;border-color:#e5e5e5}
-.boas-logo{width:72px;height:72px;background:#ff6a00;color:#fff;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 auto 16px}
-.boas-card h2{font-size:26px;margin:0 0 6px}
-.boas-sub{color:#888;font-size:13px;margin:0 0 16px}
-.boas-msg{font-size:15px;margin:0 0 22px;line-height:1.6}
-.boas-foto{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff6a00;margin:0 auto 12px;display:none}
-.btn-entrar-sistema{width:100%!important;background:#ff6a00!important;padding:15px!important;border-radius:12px!important;font-size:16px}
-.btn-sair-boas{width:100%!important;background:transparent!important;color:#888!important;border:1px solid #333!important;margin-top:10px;padding:12px!important;border-radius:12px!important}
-body[data-tema="branco"] .btn-sair-boas{color:#666!important;border-color:#ddd!important}
-.prod-admin,.venda-card{background:#1f1f1f;padding:14px;border-radius:12px;margin:8px 0;border:1px solid #2a2a2a;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-body[data-tema="branco"] .prod-admin,body[data-tema="branco"] .venda-card{background:#f8f8f8;border-color:#e5e5e5}
-.prod-admin img,.venda-card img{width:64px;height:64px;object-fit:cover;border-radius:10px}
-.prod-admin b{font-size:15px}
-.prod-admin input{width:110px!important;display:inline-block}
-.venda-card .info{flex:1;min-width:160px}
-.venda-card .info b{display:block}
-.venda-card .info span{color:#aaa;font-size:13px}
-body[data-tema="branco"] .venda-card .info span{color:#666}
-#histVendas,#histPedidos,#histCompras,#histLogs,#pessoasList,#fornList,#meusList,#recentes,#encomendasList{background:#1a1a1a;padding:12px;border-radius:12px;border:1px solid #222}
-body[data-tema="branco"] #histVendas,body[data-tema="branco"] #histPedidos,body[data-tema="branco"] #histCompras,body[data-tema="branco"] #histLogs,body[data-tema="branco"] #pessoasList,body[data-tema="branco"] #fornList,body[data-tema="branco"] #meusList,body[data-tema="branco"] #encomendasList{background:#fff;border-color:#e5e5e5}
-#histVendas p,#histPedidos p,#histCompras p,#histLogs p,#pessoasList p,#fornList p,#meusList p{border-bottom:1px solid #2a2a2a;padding:10px 0;margin:0;font-size:13px}
-.btn-foto{display:inline-block;background:#222;border:1px solid #333;color:#fff;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer;margin:8px 0;font-size:13px}
-body[data-tema="branco"] .btn-foto{background:#f1f1f1;color:#111;border-color:#ddd}
-#perfilFoto{box-shadow:0 4px 14px rgba(0,0,0,.35);border:3px solid var(--orange)}
-#view-perfil{text-align:center}
-#view-perfil input{max-width:420px;margin-left:auto;margin-right:auto}
-.db-report{display:grid;grid-template-columns:170px 1fr;gap:10px;background:#fdf6e8;color:#111;padding:10px;border-radius:12px}
-.db-left h4{margin:12px 0 6px;font-size:13px;color:#7a1f3d;border-bottom:2px solid #7a1f3d;padding-bottom:2px}
-.db-chipgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
-.db-chipgrid button{padding:6px 2px;font-size:11px;border-radius:4px}
-.chip-v{background:#7a1f3d!important}
-.chip-y{background:#e6a817!important;color:#111!important}
-.db-years button{width:100%;background:#e6a817!important;color:#111!important}
-.db-left-foot{margin-top:14px;background:#e6a817;color:#111;padding:8px;text-align:center;font-weight:800;font-size:12px;border-radius:6px}
-.db-main{background:#fff;padding:10px;border-radius:8px}
-.db-top{display:grid;grid-template-columns:140px 1fr 150px;gap:10px}
-.db-kpi{background:#fdf6e8;padding:12px;border:1px solid #eee;text-align:center}
-.db-kpi b{font-size:22px;display:block}
-.db-week{background:#fdf6e8;padding:8px;text-align:center}
-.db-weekbars{display:flex;align-items:flex-end;gap:6px;height:70px;justify-content:center}
-.db-weekbars div{width:22px;background:#e6a817}
-.db-sec-title{margin:14px 0 8px;font-size:13px;text-align:center}
-.db-gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
-.db-gauge{text-align:center}
-.db-gauge .donut{width:90px;height:90px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(#7a1f3d 0 var(--p),#eee var(--p) 100%)}
-.db-gauge .donut span{background:#fff;color:#111;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.db-gauge p{font-size:11px;margin:6px 0 0}
-.db-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
-.db-chartbox{background:#fdf6e8;padding:10px;border-radius:6px}
-.db-bar{display:flex;align-items:center;gap:6px;font-size:11px;margin:6px 0}
-.db-bar .track{flex:1;background:#eee;height:14px;border-radius:4px;overflow:hidden}
-.db-bar .fill{height:100%;background:#7a1f3d}
-.db-bar .fill.y{background:#e6a817}
-.db-box{margin-top:12px;background:#fdf6e8;padding:10px;border-radius:6px}
-.db-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:12px}
-.db-row a{color:#7a1f3d;font-weight:800}
-body.logado #auth{display:none!important}
-body:not(.logado) #nav{display:none!important}
-body:not(.logado) .view{display:none!important}
-body:not(.logado) #auth{display:flex!important}
-body:not(.logado) #telaBoasVindas{display:none!important}
-body.logado #btnLogout{display:inline-block!important}
-@media(max-width:800px){.db-report{grid-template-columns:1fr}.db-top{grid-template-columns:1fr}.db-gauges{grid-template-columns:repeat(3,1fr)}.db-bottom{grid-template-columns:1fr}.nav{top:110px}}
-@media(max-width:600px){.top{flex-direction:column;text-align:center;padding:12px}.top-actions{margin:0}.nav{justify-content:center;top:auto;position:relative}.grid{grid-template-columns:1fr 1fr}.prod-admin{flex-direction:column;align-items:flex-start}.prod-admin input{width:100%!important}}
-/* CORRIGIR COR DA LETRA - Dashboard / Vendas Recentes - LETRA PRETA VISÍVEL */
-.db-report, .db-main, .db-box, .db-chartbox, .db-kpi, .db-week, .db-top, .db-bottom, .db-linebox {
-  background: #ffffff !important;
-  color: #111111 !important;
+<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TONGA'S BBQ</title><link rel="stylesheet" href="/static/style.css?v=102"></head>
+<body data-tema="preto">
+<script>
+if(!localStorage.getItem('tongas_token')){
+  document.addEventListener('DOMContentLoaded',()=>{
+    var n=document.getElementById('nav'); if(n) n.style.display='none';
+    document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+    var b=document.getElementById('telaBoasVindas'); if(b) b.style.display='none';
+    var a=document.getElementById('auth'); if(a) a.style.display='flex';
+  });
+} else {
+  document.addEventListener('DOMContentLoaded',()=>{
+    var a=document.getElementById('auth'); if(a) a.style.display='none';
+  });
 }
-.db-report h5, .db-report h4, .db-report p, .db-report span, .db-report small, .db-report b,
-.db-main h5, .db-main p, .db-main span, .db-main small, .db-main b,
-.db-box h5, .db-box p, .db-box span, .db-box b,
-.db-chartbox h5, .db-chartbox p, .db-chartbox span, .db-chartbox b,
-.db-kpi small, .db-kpi b, .db-kpi span,
-.db-week h5, .db-week p, .db-week span, .db-week b,
-.db-linebox h5, .db-linebox p, .db-linebox span,
-.db-sec-title {
-  color: #111111 !important;
-}
-.db-row, #recentes, #recentes div, #recentes span, #recentes b {
-  background: #ffffff !important;
-  color: #111111 !important;
-  border-color: #eeeeee !important;
-}
-#recentes { background: #ffffff !important; border: 1px solid #eeeeee !important; min-height: 40px; }
-.db-row a { color: #7a1f3d !important; font-weight: 800; }
-.db-bar span, .db-bar b { color: #111111 !important; }
-.db-gauge p { color: #111111 !important; font-weight: 700; }
-.db-gauge .donut span { color: #111111 !important; background: #ffffff !important; }
-.db-left h4 { color: #7a1f3d !important; }
-footer { color: #111111 !important; background: #ffffff !important; }
-.venda-card, .prod-admin, #histVendas, #histPedidos, #histCompras, #histLogs, #pessoasList, #fornList, #meusList, #encomendasList { color: #111111 !important; }
-.venda-card .info span, .venda-card .info b { color: #111111 !important; }
+</script>
+<header class="top"><img src="/static/img/logo.png" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200'" class="logo"><div><h1>TONGA'S BBQ</h1><p>GOOD IS NICE - Hambúrguer, Prego, Sando, Batatas, Sumos</p></div><div class="top-actions"><button id="btnTemaTop" type="button">🌙 Escuro</button><button id="btnLogout" class="hidden">Sair</button></div></header>
+<nav id="nav" class="nav hidden">
+<button data-view="menu" class="nav-cliente">Menu</button><button data-view="carrinho" class="nav-cliente">Carrinho (<span id="cartCount">0</span>)</button><button data-view="meus" class="nav-cliente">Meus Pedidos</button><button data-view="perfil" class="nav-cliente">Perfil</button>
+<button data-view="dash" class="admin">Dashboard</button><button data-view="vendas" class="staff">Vendas</button><button data-view="encomendas" class="staff">Encomendas Clientes</button><button data-view="produtos" class="admin">Produtos</button><button data-view="pessoas" class="admin">Pessoas</button><button data-view="painel" class="admin">Painel Admin</button><button data-view="fornecedores" class="admin">Fornecedores</button><button data-view="fecho" class="admin">Fecho Diário</button>
+</nav>
+<main>
+<section id="auth" class="auth-wrap"><div class="auth-card"><div class="auth-top"><button id="btnTema" class="btn-escuro" type="button">🌙 Escuro</button></div><div class="auth-logo">T</div><h2 class="auth-title">TONGA'S BBQ</h2><p class="auth-sub">Gestão Comercial | Matola, Moçambique</p><p class="auth-data" id="authData"></p><div class="auth-tabs"><button id="tabEntrar" class="tab active" type="button">Entrar</button><button id="tabCriar" class="tab" type="button">Criar conta</button></div>
+<div id="formEntrar"><input id="aTel" placeholder="Teu telefone | ex: 840000000"><div class="senha-wrap"><input id="aSenha" type="password" placeholder="Tua senha"><button id="btnVerSenha" class="btn-ver" type="button">Ver</button></div><button id="btnLogin" class="btn-entrar">Entrar</button><p id="authMsg"></p></div>
+<div id="formCriar" class="hidden"><select id="aTipo"><option value="Cliente">Sou Cliente</option><option value="Funcionário">Sou Funcionário</option></select><input id="aNome" placeholder="Nome completo *"><input id="aTel2" placeholder="Teu número - ex: 840000000 *"><input id="aEmail" placeholder="Email * ex: nome@gmail.com"><input id="aBairro" placeholder="Localização / Bairro * ex: Matola, Machava Casa 123"><div class="senha-wrap"><input id="aSenha2" type="password" placeholder="Criar senha 4+ caracteres"><button id="btnVerSenha2" class="btn-ver" type="button">Ver</button></div><button id="btnRegister" class="btn-entrar">Criar conta</button><p class="muted">Para fazer encomenda tens de te cadastrar com Nome + Número + Localização + Email.</p><p id="authMsg2"></p></div></div></section>
+<section id="telaBoasVindas" class="hidden boas-tela"><div class="boas-card"><div class="boas-logo">T</div><img id="boasFoto" class="boas-foto" alt="Foto"><h2 id="boasNome">Bem-vindo(a)!</h2><p class="boas-sub">TONGA'S BBQ • GOOD IS NICE<br>Matola, Moçambique</p><p class="boas-msg">Obrigado por estares connosco!<br>Pronto para começar?</p><button id="btnEntrarSistema" class="btn-entrar-sistema">Entrar no Sistema →</button><button id="btnSairBoas" class="btn-sair-boas">Sair</button></div></section>
+<section id="view-menu" class="view hidden"><div class="hero"><h2>Menu Tongas BBQ</h2><p>Escolhe, adiciona ao carrinho e confirma.</p><input id="busca" placeholder="Procurar produto..."></div><div id="grid" class="grid"></div></section>
+<section id="view-carrinho" class="view hidden"><h2>Carrinho - Encomenda</h2><div id="cartList"></div><div id="cartTotal"></div><h3>📍 Tua Localização para Entrega</h3><input id="entLocal" placeholder="Tua localização - ex: Matola, Bairro da Machava, Casa 123"><input id="entMapa" placeholder="Link do Google Maps (vai preencher sozinho)"><button id="btnLocal" type="button" style="background:#111">📍 Usar Minha Localização do Google Maps</button><div id="mapaPreview" style="display:none;margin:10px 0"></div><p class="muted">Clica no botão, aceita no telemóvel, ele pega tua localização exata sozinho e manda o link direto.</p><select id="pagamento"><option>Dinheiro</option><option>M-Pesa</option><option>e-Mola</option><option>Fiado</option></select><button id="btnConfirmar">Confirmar Encomenda</button><p id="cartMsg"></p></section>
+<section id="view-meus" class="view hidden"><h2>Meus Pedidos - Vê confirmação aqui</h2><p class="muted">Quando Admin confirmar, aqui muda para ✅ Confirmado - A preparar!</p><div id="meusList"></div></section>
+<section id="view-encomendas" class="view hidden"><h2>📦 Encomendas dos Clientes - Confirmar</h2><p class="muted">Aqui Admin e Funcionário veem todas as encomendas, abrem a localização exata e confirmam.</p><div id="encomendasList"></div></section>
+<section id="view-perfil" class="view hidden"><h2>Meu Perfil</h2><div id="perfilInfo"></div><img id="perfilFoto" style="width:110px;height:110px;border-radius:50%;object-fit:cover;display:none;border:3px solid #ff6a00"><br><label class="btn-foto">📸 Trocar Minha Foto<input type="file" id="pFotoFile" accept="image/*" hidden></label><br><input id="pNome" placeholder="Novo nome"><input id="pBairro" placeholder="Novo bairro / localização"><input id="pEmail" placeholder="Novo email"><input id="pFoto" placeholder="Ou cola link da tua foto aqui"><button id="btnSalvarPerfil">Guardar Perfil + Foto</button><hr><input id="senhaAntiga" type="password" placeholder="Senha atual"><input id="senhaNova" type="password" placeholder="Senha nova"><button id="btnTrocarSenha">Trocar Senha</button><p id="perfilMsg"></p></section>
+<section id="view-dash" class="view hidden"><div class="db-report"><aside class="db-left"><h4>Years</h4><div class="db-years"><button>2026</button></div><h4>Months</h4><div id="dbMonths" class="db-chipgrid"></div><h4>Building Location</h4><div class="db-chipgrid"><button class="chip-v">Matola</button><button class="chip-v">Maputo</button><button class="chip-v">Magoanine</button><button class="chip-v">Zimpeto</button></div><h4>Payment</h4><div class="db-chipgrid"><button class="chip-y">Dinheiro</button><button class="chip-y">M-Pesa</button><button class="chip-y">e-Mola</button><button class="chip-y">Fiado</button></div><div class="db-left-foot">TONGA'S BBQ<br>GOOD IS NICE</div></aside><div class="db-main"><div class="db-top"><div class="db-kpi"><small>Total</small><b id="dbTotal">0 MT</b><span id="dbAvg">Avg 0 MT</span></div><div class="db-linebox"><h5>Vendas - Últimos 7 dias</h5><canvas id="chart" width="520" height="110"></canvas></div><div class="db-week"><h5>This Week</h5><div id="dbWeekBars"></div><p>Seg - Dom</p></div></div><h5 class="db-sec-title">Performance por Produto — Automático % de Vendas</h5><div id="dbGauges" class="db-gauges"></div><div class="db-bottom"><div class="db-chartbox"><h5>By Location</h5><div id="dbByBairro"></div></div><div class="db-chartbox"><h5>By Time</h5><div id="dbByHora"></div></div><div class="db-chartbox"><h5>By Payment</h5><div id="dbByPag"></div></div></div><div class="db-box"><h5>🧾 Vendas Recentes</h5><div id="recentes"></div><div id="dashCards" style="display:none"></div><div id="maisVendidos" style="display:none"></div><div id="alertas" style="display:none"></div></div></div></div></section>
+<section id="view-vendas" class="view hidden"><h2>Registar Venda Presencial</h2><div id="vendaForm"></div><h3>Despesas</h3><input id="dDesc" placeholder="Descrição despesa"><input id="dValor" type="number" placeholder="Valor MT"><button id="btnDespesa">Registar Despesa</button><h3>Financeiro - Dívidas (Fiado)</h3><div id="finResumo"></div><div id="finDividas"></div></section>
+<section id="view-produtos" class="view hidden"><h2>Gerir Produtos (Só Admin) - Preço + Stock + Foto</h2><input id="prNome" placeholder="Nome - ex: Bolo, Batatas, Frango"><input id="prCat" placeholder="Categoria"><input id="prPreco" type="number" placeholder="Preço MT"><input id="prCusto" type="number" placeholder="Custo MT"><input id="prStock" type="number" placeholder="Stock"><input id="prFoto" placeholder="Link da foto (opcional) - vazio = automática pelo nome"><label class="btn-foto">📸 Escolher Foto da Galeria<input type="file" id="prFotoFile" accept="image/*" hidden></label><img id="prFotoPreview" style="width:100%;max-width:220px;height:140px;object-fit:cover;border-radius:12px;display:none;margin-top:8px"><button id="btnAddProd">Adicionar Produto</button><p class="muted">3 jeitos: vazio = foto automática (Bolo=bolo, Batatas=batatas) | cola link | escolhe da galeria.</p><div id="prodAdmin"></div></section>
+<section id="view-pessoas" class="view hidden"><h2>Pessoas - Demitir / Reativar (Só Admin)</h2><div id="pessoasList"></div></section>
+<section id="view-painel" class="view hidden"><h2>🔐 Painel Admin - Toda História do Sistema</h2><button id="btnLimparHist" style="background:#b00020">🗑️ Limpar Toda História do Sistema</button><h3>História de Vendas</h3><div id="histVendas"></div><h3>História de Pedidos / Compras dos Clientes</h3><div id="histPedidos"></div><h3>História de Compras aos Fornecedores</h3><div id="histCompras"></div><h3>História de Ações (Logs)</h3><div id="histLogs"></div></section>
+<section id="view-fornecedores" class="view hidden"><h2>Fornecedores (Só Admin)</h2><input id="fNome" placeholder="Nome fornecedor"><input id="fTel" placeholder="Telefone fornecedor"><input id="fProd" placeholder="O que fornece? ex: Frango"><input id="fPreco" type="number" placeholder="Preço de compra MT"><button id="btnAddForn">Adicionar Fornecedor</button><div id="fornList"></div><hr><h3>📦 Registar Compra ao Fornecedor - Entra Stock</h3><input id="cForn" placeholder="Nome do fornecedor"><input id="cProd" placeholder="Produto - ex: Hambúrguer"><input id="cQtd" type="number" placeholder="Quantidade comprada"><input id="cValor" type="number" placeholder="Valor total MT"><button id="btnAddCompra">Registar Compra</button><p class="muted">Ao registar compra, o Stock sobe sozinho e fica na História de Compras.</p></section>
+<section id="view-fecho" class="view hidden"><h2>Fecho Diário (Admin)</h2><button id="btnFecho">Confirmar Fecho de Hoje</button><div id="fechoResult"></div><button id="btnExcel">Exportar Excel</button><div id="logs"></div></section>
+</main><footer>TONGA'S BBQ - Maputo | Dinheiro, M-Pesa, e-Mola</footer><script src="/static/app.js?v=102"></script></body></html>
