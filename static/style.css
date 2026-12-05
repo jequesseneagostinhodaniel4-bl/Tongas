@@ -4,7 +4,7 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#0f0f0f;color:#
 body[data-tema="branco"]{background:#f4f4f5;color:#111}
 .top{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#000;border-bottom:1px solid #222;position:sticky;top:0;z-index:20}
 body[data-tema="branco"] .top{background:#fff;color:#111;border-color:#e5e5e5}
-.logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--orange);background:#ff6a00}
+.logo{width:70px;height:70px;border-radius:12px;object-fit:contain;border:none;background:#fff;padding:2px}
 .top h1{font-size:22px;margin:0;letter-spacing:1px;font-weight:900}
 .top p{margin:2px 0 0;font-size:12px;color:#aaa}
 body[data-tema="branco"] .top p{color:#666}
@@ -130,32 +130,28 @@ body:not(.logado) #telaBoasVindas{display:none!important}
 body.logado #btnLogout{display:inline-block!important}
 @media(max-width:800px){.db-report{grid-template-columns:1fr}.db-top{grid-template-columns:1fr}.db-gauges{grid-template-columns:repeat(3,1fr)}.db-bottom{grid-template-columns:1fr}.nav{top:110px}}
 @media(max-width:600px){.top{flex-direction:column;text-align:center;padding:12px}.top-actions{margin:0}.nav{justify-content:center;top:auto;position:relative}.grid{grid-template-columns:1fr 1fr}.prod-admin{flex-direction:column;align-items:flex-start}.prod-admin input{width:100%!important}}
-/* CORRIGIR COR DA LETRA - Dashboard / Vendas Recentes - LETRA PRETA VISÍVEL */
-.db-report, .db-main, .db-box, .db-chartbox, .db-kpi, .db-week, .db-top, .db-bottom, .db-linebox {
-  background: #ffffff !important;
-  color: #111111 !important;
-}
-.db-report h5, .db-report h4, .db-report p, .db-report span, .db-report small, .db-report b,
-.db-main h5, .db-main p, .db-main span, .db-main small, .db-main b,
-.db-box h5, .db-box p, .db-box span, .db-box b,
-.db-chartbox h5, .db-chartbox p, .db-chartbox span, .db-chartbox b,
-.db-kpi small, .db-kpi b, .db-kpi span,
-.db-week h5, .db-week p, .db-week span, .db-week b,
-.db-linebox h5, .db-linebox p, .db-linebox span,
-.db-sec-title {
-  color: #111111 !important;
-}
-.db-row, #recentes, #recentes div, #recentes span, #recentes b {
-  background: #ffffff !important;
-  color: #111111 !important;
-  border-color: #eeeeee !important;
-}
-#recentes { background: #ffffff !important; border: 1px solid #eeeeee !important; min-height: 40px; }
-.db-row a { color: #7a1f3d !important; font-weight: 800; }
-.db-bar span, .db-bar b { color: #111111 !important; }
-.db-gauge p { color: #111111 !important; font-weight: 700; }
-.db-gauge .donut span { color: #111111 !important; background: #ffffff !important; }
-.db-left h4 { color: #7a1f3d !important; }
-footer { color: #111111 !important; background: #ffffff !important; }
-.venda-card, .prod-admin, #histVendas, #histPedidos, #histCompras, #histLogs, #pessoasList, #fornList, #meusList, #encomendasList { color: #111111 !important; }
-.venda-card .info span, .venda-card .info b { color: #111111 !important; }
+.db-report, .db-main, .db-box, .db-chartbox, .db-kpi, .db-week, .db-top, .db-bottom, .db-linebox { background:#ffffff!important; color:#111111!important; }
+.db-report h5, .db-report h4, .db-report p, .db-report span, .db-report small, .db-report b, .db-main h5, .db-main p, .db-main span, .db-main small, .db-main b, .db-box h5, .db-box p, .db-box span, .db-box b, .db-chartbox h5, .db-chartbox p, .db-chartbox span, .db-chartbox b, .db-kpi small, .db-kpi b, .db-kpi span, .db-week h5, .db-week p, .db-week span, .db-week b, .db-linebox h5, .db-linebox p, .db-linebox span, .db-sec-title { color:#111111!important; }
+.db-row, #recentes, #recentes div, #recentes span, #recentes b { background:#ffffff!important; color:#111111!important; border-color:#eeeeee!important; }
+#recentes { background:#ffffff!important; border:1px solid #eeeeee!important; min-height:40px; }
+.db-row a { color:#7a1f3d!important; font-weight:800; }
+.db-bar span, .db-bar b { color:#111111!important; }
+.db-gauge p { color:#111111!important; font-weight:700; }
+.db-gauge .donut span { color:#111111!important; background:#ffffff!important; }
+.db-left h4 { color:#7a1f3d!important; }
+footer { color:#111111!important; background:#ffffff!important; }
+#encomendasList .venda-card, #encomendasList .venda-card .info, #encomendasList .venda-card .info b, #encomendasList .venda-card .info span,
+#meusList .venda-card, #meusList .venda-card .info, #meusList .venda-card .info b, #meusList .venda-card .info span { color:#fff!important; background:#1f1f1f!important; }
+body[data-tema="branco"] #encomendasList .venda-card, body[data-tema="branco"] #meusList .venda-card { color:#111!important; background:#fff!important; }
+body[data-tema="branco"] #encomendasList .venda-card .info b, body[data-tema="branco"] #encomendasList .venda-card .info span, body[data-tema="branco"] #meusList .venda-card .info b, body[data-tema="branco"] #meusList .venda-card .info span { color:#111!important; }
+#encomendasList a { color:#ffcc00!important; }
+#sinoBox p{color:#111!important;border-bottom:1px solid #eee;padding:8px 0;margin:0;font-size:13px}
+#sinoBox b{color:#111!important}
+.mais-item{display:flex;align-items:center;gap:10px;background:#fff!important;color:#111!important;padding:10px;border-bottom:1px solid #eee}
+.mais-item .pos{background:#7a1f3d;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.mais-item .pos.top1{background:#ff6a00}
+.mais-item b{color:#111!important}
+.mais-item span{color:#666!important;font-size:12px}
+@keyframes piscar{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+.sino-novo{animation:piscar .5s infinite}
+.top .logo{width:70px!important;height:70px!important;border-radius:12px!important;border:none!important;background:#fff!important;object-fit:contain!important;padding:2px!important}
