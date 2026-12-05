@@ -15,12 +15,9 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker,
 import openpyxl
 
 SECRET = os.getenv("SECRET_KEY", "TONGAS_BBQ_2026_TROCAR")
-# CORREÇÃO: Se DATABASE_URL vier vazio ou for Postgres do Render que falha, usa SQLite e NÃO crasha
 DBURL = (os.getenv("DATABASE_URL") or "sqlite:///./tongas.db").strip()
 if DBURL.startswith("postgres://"):
     DBURL = DBURL.replace("postgres://", "postgresql://", 1)
-
-# No Render Free, SQLite é mais estável. Força SQLite para não dar erro f405
 if "render" in DBURL.lower() or "onrender" in DBURL.lower() or DBURL.startswith("postgresql"):
     print("AVISO: A usar SQLite em vez de Postgres para evitar crash no Render Free")
     DBURL = "sqlite:///./tongas.db"
@@ -121,7 +118,6 @@ class Log(Base):
     detalhe:Mapped[str]=mapped_column(Text, default="")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 
-# CORREÇÃO: create_all dentro de try, para não matar a app
 try:
     Base.metadata.create_all(engine)
     print("Tabelas criadas / verificadas OK - DB:", DBURL)
@@ -144,6 +140,19 @@ def normalizar_tipo(t):
     return "Cliente"
 def is_func(u): return u.is_admin or normalizar_tipo(u.tipo)=="Funcionário"
 
+FOTOS = {
+  "Água": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400",
+  "Batatas Fritas": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400",
+  "Batido Pulso Runner": "https://images.unsplash.com/photo-1553787499-6f9133860278?w=400",
+  "Sumo Cappy": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400",
+  "Hambúrguer": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400",
+  "Coca-Cola Lata": "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400",
+  "Sumo Natural": "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400",
+  "Prego": "https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=400",
+  "Sanduíche / Sando": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400",
+  "Sumo": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400",
+}
+
 def init_data():
     d=SessionLocal()
     try:
@@ -152,31 +161,32 @@ def init_data():
             d.add(User(nome="Tongas Admin",telefone=tel,tipo="Admin",password_hash=pwd.hash(os.getenv("ADMIN_PASSWORD","TongasAdmin2026")),is_admin=True)); d.commit()
         if d.query(Product).count()==0:
             dados=[
-              ("Água","Bebidas",50,25,100,"/static/img/agua.jpg"),
-              ("Batatas Fritas","Comida",180,80,40,"/static/img/batatas.jpg"),
-              ("Batido Pulso Runner","Bebidas",250,120,20,"/static/img/batidos-pulso-runner.jpg"),
-              ("Sumo Cappy","Bebidas",150,70,30,"/static/img/cappy.jpg"),
-              ("Hambúrguer","Comida",350,180,25,"/static/img/hamburguer.jpg"),
-              ("Coca-Cola Lata","Bebidas",120,60,40,"/static/img/lat.jpg"),
-              ("Sumo Natural","Bebidas",200,90,20,"/static/img/natural.jpg"),
-              ("Prego","Comida",300,150,20,"/static/img/prego.jpg"),
-              ("Sanduíche / Sando","Comida",250,120,20,"/static/img/sando.jpg"),
-              ("Sumo","Bebidas",150,70,25,"/static/img/sumo.jpg"),
+              ("Água","Bebidas",50,25,100,FOTOS["Água"]),
+              ("Batatas Fritas","Comida",180,80,40,FOTOS["Batatas Fritas"]),
+              ("Batido Pulso Runner","Bebidas",250,120,20,FOTOS["Batido Pulso Runner"]),
+              ("Sumo Cappy","Bebidas",150,70,30,FOTOS["Sumo Cappy"]),
+              ("Hambúrguer","Comida",350,180,25,FOTOS["Hambúrguer"]),
+              ("Coca-Cola Lata","Bebidas",120,60,40,FOTOS["Coca-Cola Lata"]),
+              ("Sumo Natural","Bebidas",200,90,20,FOTOS["Sumo Natural"]),
+              ("Prego","Comida",300,150,20,FOTOS["Prego"]),
+              ("Sanduíche / Sando","Comida",250,120,20,FOTOS["Sanduíche / Sando"]),
+              ("Sumo","Bebidas",150,70,25,FOTOS["Sumo"]),
             ]
             for n,c,p,cu,s,f in dados: d.add(Product(nome=n,categoria=c,preco=p,custo=cu,stock=s,foto=f))
             d.commit()
-        print("init_data OK")
+        for p in d.query(Product).all():
+            if not p.foto or p.foto.startswith("/static/img/"):
+                if p.nome in FOTOS: p.foto = FOTOS[p.nome]
+        d.commit()
+        print("init_data OK - fotos corrigidas")
     except Exception as e:
         print("init_data ERRO - a ignorar para não crashar:", e)
         try: d.rollback()
         except Exception: pass
     finally: d.close()
 
-# CORREÇÃO: init_data dentro de try
-try:
-    init_data()
-except Exception as e:
-    print("init_data falhou no arranque, app continua:", e)
+try: init_data()
+except Exception as e: print("init_data falhou no arranque, app continua:", e)
 
 oauth=OAuth2PasswordBearer(tokenUrl="/api/login", auto_error=False)
 def current_user(request:Request, tok:str=Depends(oauth), d:Session=Depends(dbdep)):
@@ -199,7 +209,6 @@ def func_only(u:User=Depends(current_user)):
 
 app=FastAPI(title="TONGAS BBQ")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-# CORREÇÃO: Só monta /static se a pasta existir, senão crasha no Render
 if os.path.isdir("static"):
     app.mount("/static", StaticFiles(directory="static"), name="static")
 else:
@@ -236,8 +245,7 @@ def register(x:Register, d:Session=Depends(dbdep)):
     tel=clean_tel(x.telefone)
     if len(tel)<9: raise HTTPException(400,"Telefone inválido.")
     ex=d.query(User).filter_by(telefone=tel).first()
-    if ex:
-        raise HTTPException(409,"Já tens conta! Não podes criar novamente. Só adiciona o teu número e senha para entrar.")
+    if ex: raise HTTPException(409,"Já tens conta! Não podes criar novamente. Só adiciona o teu número e senha para entrar.")
     if len(x.password)<4: raise HTTPException(400,"Senha curta, usa 4+ caracteres.")
     tipo=normalizar_tipo(x.tipo)
     if tipo=="Admin": tipo="Cliente"
@@ -390,7 +398,7 @@ hr{{border:none;border-top:1px dashed #000;margin:6px 0}}
 button{{display:block;width:100%;padding:12px;background:#000;color:#fff;border:0;margin:10px 0;font-size:16px}}
 @media print{{button{{display:none}}}}
 </style></head><body>
-<div class="center"><img src="/static/img/logo.png" style="width:60mm"><h1>TONGA'S BBQ</h1>
+<div class="center"><h1>TONGA'S BBQ</h1>
 <p>Matola - Moçambique<br>Tel: 840000000<br>Terminal: 001<br>Data: {data} Hora: {hora}</p></div>
 <hr><div class="center"><p class="big">Receipt number: {num}</p></div><hr>
 <div class="center"><h2>COMPRA</h2></div><hr>
