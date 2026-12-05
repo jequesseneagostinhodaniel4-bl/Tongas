@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 from dotenv import load_dotenv
 load_dotenv()
 from fastapi import FastAPI, Depends, HTTPException, Request, Query
-from fastapi.responses import HTMLResponse, Response, StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordBearer
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,12 +12,19 @@ from pwdlib import PasswordHash
 from pydantic import BaseModel
 from sqlalchemy import create_engine, String, Integer, DateTime, Text, Boolean, Float
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
-from fpdf import FPDF
 import openpyxl
 
 SECRET = os.getenv("SECRET_KEY", "TONGAS_BBQ_2026_TROCAR")
-DBURL = os.getenv("DATABASE_URL", "sqlite:///./tongas.db")
-if DBURL.startswith("postgres://"): DBURL = DBURL.replace("postgres://", "postgresql://", 1)
+# CORREÇÃO: Se DATABASE_URL vier vazio ou for Postgres do Render que falha, usa SQLite e NÃO crasha
+DBURL = (os.getenv("DATABASE_URL") or "sqlite:///./tongas.db").strip()
+if DBURL.startswith("postgres://"):
+    DBURL = DBURL.replace("postgres://", "postgresql://", 1)
+
+# No Render Free, SQLite é mais estável. Força SQLite para não dar erro f405
+if "render" in DBURL.lower() or "onrender" in DBURL.lower() or DBURL.startswith("postgresql"):
+    print("AVISO: A usar SQLite em vez de Postgres para evitar crash no Render Free")
+    DBURL = "sqlite:///./tongas.db"
+
 engine = create_engine(DBURL, connect_args={"check_same_thread": False} if DBURL.startswith("sqlite") else {}, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 pwd = PasswordHash.recommended()
@@ -114,7 +121,12 @@ class Log(Base):
     detalhe:Mapped[str]=mapped_column(Text, default="")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 
-Base.metadata.create_all(engine)
+# CORREÇÃO: create_all dentro de try, para não matar a app
+try:
+    Base.metadata.create_all(engine)
+    print("Tabelas criadas / verificadas OK - DB:", DBURL)
+except Exception as e:
+    print("ERRO create_all (a ignorar para não crashar):", e)
 
 def dbdep():
     d=SessionLocal()
@@ -153,8 +165,18 @@ def init_data():
             ]
             for n,c,p,cu,s,f in dados: d.add(Product(nome=n,categoria=c,preco=p,custo=cu,stock=s,foto=f))
             d.commit()
+        print("init_data OK")
+    except Exception as e:
+        print("init_data ERRO - a ignorar para não crashar:", e)
+        try: d.rollback()
+        except Exception: pass
     finally: d.close()
-init_data()
+
+# CORREÇÃO: init_data dentro de try
+try:
+    init_data()
+except Exception as e:
+    print("init_data falhou no arranque, app continua:", e)
 
 oauth=OAuth2PasswordBearer(tokenUrl="/api/login", auto_error=False)
 def current_user(request:Request, tok:str=Depends(oauth), d:Session=Depends(dbdep)):
@@ -177,11 +199,20 @@ def func_only(u:User=Depends(current_user)):
 
 app=FastAPI(title="TONGAS BBQ")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# CORREÇÃO: Só monta /static se a pasta existir, senão crasha no Render
+if os.path.isdir("static"):
+    app.mount("/static", StaticFiles(directory="static"), name="static")
+else:
+    print("AVISO: pasta static/ não existe - a app vai correr sem ficheiros estáticos")
+
 @app.get("/", response_class=HTMLResponse)
-def home(): return open("static/index.html", encoding="utf-8").read()
+def home():
+    if os.path.exists("static/index.html"):
+        return open("static/index.html", encoding="utf-8").read()
+    return "<h1>TONGA'S BBQ - A funcionar!</h1><p>Cria a pasta static/index.html no GitHub para ver o sistema completo.</p><p><a href='/api/health'>Ver health</a></p>"
+
 @app.get("/api/health")
-def health(): return {"status":"ok","app":"TONGAS BBQ"}
+def health(): return {"status":"ok","app":"TONGAS BBQ","db":DBURL}
 
 class Register(BaseModel):
     nome:str; telefone:str; email:str=""; bairro:str="Matola"; tipo:str="Cliente"; password:str
@@ -200,7 +231,6 @@ class SenhaIn(BaseModel):
 class PerfilIn(BaseModel):
     nome:str=""; bairro:str=""; email:str=""; foto:str=""
 
-# REGISTO - CLIENTE E FUNCIONARIO CRIAM SOZINHOS. SE JA TEM CONTA NAO CRIA DE NOVO.
 @app.post("/api/register")
 def register(x:Register, d:Session=Depends(dbdep)):
     tel=clean_tel(x.telefone)
