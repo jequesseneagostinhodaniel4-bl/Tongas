@@ -59,6 +59,7 @@ class Pedido(Base):
     pagamento:Mapped[str]=mapped_column(String(40), default="Dinheiro"); estado:Mapped[str]=mapped_column(String(30), default="Confirmado")
     localizacao:Mapped[str]=mapped_column(String(250), default="")
     mapa_link:Mapped[str]=mapped_column(Text, default="")
+    venda_id:Mapped[int]=mapped_column(Integer, default=0)
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Despesa(Base):
     __tablename__="despesas"
@@ -263,14 +264,21 @@ def del_p(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
     d.delete(p); d.commit(); log_action(d,a.nome,"Admin","produto_apagar",p.nome); return {"ok":True}
 @app.get("/api/pedidos/meus")
 def meus_pedidos(u:User=Depends(current_user), d:Session=Depends(dbdep)):
-    lista=d.query(Pedido).filter_by(telefone=u.telefone).order_by(Pedido.created_at.desc()).all() if not is_func(u) else d.query(Pedido).order_by(Pedido.created_at.desc()).all()
-    return [{"id":x.id,"cliente":x.cliente,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"localizacao":x.localizacao,"mapa_link":x.mapa_link,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
+    if is_func(u): raise HTTPException(403,"Admin / Funcionário não tem Meus Pedidos. Vê em Encomendas Clientes.")
+    lista=d.query(Pedido).filter_by(telefone=u.telefone).order_by(Pedido.created_at.desc()).all()
+    return [{"id":x.id,"cliente":x.cliente,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"localizacao":x.localizacao,"mapa_link":x.mapa_link,"venda_id":x.venda_id,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
 @app.get("/api/pedidos/todos")
 def todos_pedidos(u:User=Depends(func_only), d:Session=Depends(dbdep)):
     lista=d.query(Pedido).order_by(Pedido.created_at.desc()).all()
-    return [{"id":x.id,"cliente":x.cliente,"telefone":x.telefone,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"localizacao":x.localizacao,"mapa_link":x.mapa_link,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
+    return [{"id":x.id,"cliente":x.cliente,"telefone":x.telefone,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"localizacao":x.localizacao,"mapa_link":x.mapa_link,"venda_id":x.venda_id,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
+@app.get("/api/notificacoes")
+def notificacoes(u:User=Depends(func_only), d:Session=Depends(dbdep)):
+    pendentes=d.query(Pedido).filter(Pedido.estado.like("%Pendente%")).order_by(Pedido.created_at.desc()).all()
+    todos=d.query(Pedido).order_by(Pedido.created_at.desc()).limit(5).all()
+    return {"pendentes":len(pendentes),"ultimos":[{"id":x.id,"cliente":x.cliente,"itens":x.itens,"total":x.total,"estado":x.estado,"data":x.created_at.strftime("%d/%m %H:%M")} for x in pendentes],"ultimo_id":todos[0].id if todos else 0}
 @app.post("/api/pedidos")
 def criar_pedido(x:PedidoIn, u:User=Depends(current_user), d:Session=Depends(dbdep)):
+    if is_func(u): raise HTTPException(403,"Admin / Funcionário não pode fazer encomenda. Encomenda é só para Cliente.")
     if not u.nome or not u.telefone: raise HTTPException(400,"Tens de te Cadastrar com Nome + Número + Localização + Email para fazer encomenda.")
     total=0; itens_txt=[]; custo_total=0
     for it in x.itens:
@@ -286,7 +294,7 @@ def criar_pedido(x:PedidoIn, u:User=Depends(current_user), d:Session=Depends(dbd
     cod_aut=str(random.randint(100000,999999)) if "M-PESA" in x.pagamento.upper() or "E-MOLA" in x.pagamento.upper() else ""
     ent="MPESA" if "M-PESA" in x.pagamento.upper() else ("E-MOLA" if "E-MOLA" in x.pagamento.upper() else "")
     v=Venda(cliente=u.nome,cliente_tel=u.telefone,vendedor="Online",produto=ped.itens,qtd=sum(int(i.get("qtd",1)) for i in x.itens),preco_unit=total,total=total,valor_pago=total,troco=0,custo_total=custo_total,lucro=total-custo_total,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=ent,nome_entidade=ent,estado="Pago")
-    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"pedido",f"Pedido #{ped.id}: {ped.itens} = {total} MT - Local: {loc} - Mapa: {x.mapa_link}")
+    d.add(v); d.commit(); ped.venda_id=v.id; d.commit(); log_action(d,u.nome,u.tipo,"pedido",f"Pedido #{ped.id}: {ped.itens} = {total} MT - Local: {loc} - Mapa: {x.mapa_link}")
     return {"ok":True,"id":ped.id,"venda_id":v.id,"total":total,"msg":f"✅ Pedido #{ped.id} enviado! Aguarda confirmação do Admin. Local: {loc}. Obrigado {u.nome}!"}
 @app.post("/api/pedidos/{pid}/confirmar")
 def confirmar_pedido(pid:int, u:User=Depends(func_only), d:Session=Depends(dbdep)):
@@ -344,7 +352,7 @@ def historico(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     pedidos=d.query(Pedido).order_by(Pedido.created_at.desc()).limit(200).all()
     compras=d.query(Compra).order_by(Compra.created_at.desc()).limit(200).all()
     logs=d.query(Log).order_by(Log.created_at.desc()).limit(300).all()
-    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado,"localizacao":p.localizacao,"mapa_link":p.mapa_link} for p in pedidos],"compras":[{"id":c.id,"data":c.created_at.strftime("%d/%m/%Y %H:%M"),"fornecedor":c.fornecedor,"produto":c.produto,"qtd":c.qtd,"total":c.valor_total} for c in compras],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
+    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado,"localizacao":p.localizacao,"mapa_link":p.mapa_link,"venda_id":p.venda_id} for p in pedidos],"compras":[{"id":c.id,"data":c.created_at.strftime("%d/%m/%Y %H:%M"),"fornecedor":c.fornecedor,"produto":c.produto,"qtd":c.qtd,"total":c.valor_total} for c in compras],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
 @app.post("/api/historico/limpar")
 def limpar_hist(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     d.query(Log).delete(); d.query(Venda).delete(); d.query(Pedido).delete(); d.query(Despesa).delete(); d.query(Compra).delete(); d.query(Fecho).delete(); d.commit(); log_action(d,u.nome,"Admin","limpar_historico","Admin limpou toda história do sistema"); return {"ok":True,"msg":"História limpa!"}
@@ -361,9 +369,21 @@ def fecho(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
 def recibo(vid:int, d:Session=Depends(dbdep), u:User=Depends(current_user)):
     v=d.get(Venda,vid)
     if not v: raise HTTPException(404,"Não existe")
-    if not is_func(u) and v.cliente_tel!=u.telefone and v.cliente!=u.nome: raise HTTPException(403,"Não podes ver recibo de outra pessoa.")
+    if not is_func(u):
+        ped=d.query(Pedido).filter_by(venda_id=v.id).first()
+        e_dono=(v.cliente_tel==u.telefone or v.cliente==u.nome or (ped and ped.telefone==u.telefone))
+        if not e_dono: raise HTTPException(403,"Não podes ver recibo de outra pessoa.")
     num=f"{v.id:05d}"; data=v.created_at.strftime("%d/%m/%Y"); hora=v.created_at.strftime("%H:%M:%S")
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Recibo {num}</title><style>@page{{size:80mm auto;margin:0}} *{{margin:0;padding:0}} body{{width:80mm;font-family:'Courier New',monospace;color:#000;background:#fff;padding:8px}} .center{{text-align:center}} p{{font-size:16px;line-height:1.4}} .big{{font-size:18px;font-weight:bold}} hr{{border:none;border-top:1px dashed #000;margin:6px 0}} button{{display:block;width:100%;padding:12px;background:#000;color:#fff;border:0;margin:10px 0}} @media print{{button{{display:none}}}} </style></head><body><div class="center"><h1>TONGA'S BBQ</h1><p>Matola<br>Data: {data} Hora: {hora}</p></div><hr><p class="big">Receipt: {num}</p><p>Cliente: {v.cliente}</p><p>Produto: {v.produto}</p><p>Qtd: {v.qtd} - Preço: {v.preco_unit} MT</p><p>Pagamento: {v.pagamento}</p><p>Codigo Aut: {v.codigo_aut or '------'}</p><p class="big">MONTANTE: {v.total} MT | Pago: {v.valor_pago} MT | Troco: {v.troco} MT</p><p class="big">APROVADA - COPIA DO CLIENTE</p><button onclick="window.print()">Imprimir</button></body></html>"""
+    ped2=d.query(Pedido).filter_by(venda_id=v.id).first()
+    local_txt=ped2.localizacao if ped2 else ""; mapa_txt=ped2.mapa_link if ped2 else ""
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Recibo {num}</title><style>@page{{size:80mm auto;margin:0}} *{{margin:0;padding:0}} body{{width:80mm;font-family:'Courier New',monospace;color:#000;background:#fff;padding:8px}} .center{{text-align:center}} p{{font-size:16px;line-height:1.4}} .big{{font-size:18px;font-weight:bold}} hr{{border:none;border-top:1px dashed #000;margin:6px 0}} button{{display:block;width:100%;padding:12px;background:#000;color:#fff;border:0;margin:10px 0}} a{{color:#000}} .logo-recibo{{width:180px;max-width:100%;display:block;margin:0 auto 6px}} @media print{{button{{display:none}}}} </style></head><body><div class="center"><img class="logo-recibo" src="/static/img/logo.png"><p><b>TONGA'S BBQ - GOOD IS NICE</b><br>Matola<br>Data: {data} Hora: {hora}</p></div><hr><p class="big">Receipt: {num}</p><p>Cliente: {v.cliente} - {v.cliente_tel}</p><p>Produto: {v.produto}</p><p>Qtd: {v.qtd} - Preço: {v.preco_unit} MT</p><p>Pagamento: {v.pagamento}</p><p>Codigo Aut: {v.codigo_aut or '------'}</p><p>Local entrega: {local_txt}</p><p>{('<a href="'+mapa_txt+'">Ver localização no Google Maps</a>') if mapa_txt else ''}</p><p class="big">MONTANTE: {v.total} MT | Pago: {v.valor_pago} MT | Troco: {v.troco} MT</p><p class="big">APROVADA - COPIA DO CLIENTE</p><p style="text-align:center">Obrigado! GOOD IS NICE 🍔</p><button onclick="window.print()">Imprimir</button><button onclick="window.close()">Fechar</button></body></html>"""
+@app.get("/api/recibo/pedido/{pid}", response_class=HTMLResponse)
+def recibo_pedido(pid:int, d:Session=Depends(dbdep), u:User=Depends(current_user)):
+    p=d.get(Pedido,pid)
+    if not p: raise HTTPException(404,"Pedido não existe")
+    if not is_func(u) and p.telefone!=u.telefone: raise HTTPException(403,"Não é teu pedido")
+    if p.venda_id: return recibo(p.venda_id, d, u)
+    raise HTTPException(404,"Este pedido ainda não tem recibo")
 @app.get("/api/export/excel")
 def excel(d:Session=Depends(dbdep), u:User=Depends(func_only)):
     wb=openpyxl.Workbook(); ws=wb.active; ws.title="Vendas"; ws.append(["Data","Cliente","Vendedor","Produto","Qtd","Total MT","Lucro MT","Pagamento","Estado"])
