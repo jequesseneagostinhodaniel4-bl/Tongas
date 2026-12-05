@@ -5,7 +5,7 @@ function show(v){
   document.querySelectorAll('.view').forEach(e=>{ e.classList.add('hidden'); e.style.display='none'; });
   const el=$('view-'+v); if(el){ el.classList.remove('hidden'); el.style.display='block'; }
 }
-function nav(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.view); if(b.dataset.view==='dash') loadDash(); if(b.dataset.view==='vendas') loadFin(); if(b.dataset.view==='produtos') loadProdAdmin(); if(b.dataset.view==='pessoas') loadPessoas(); if(b.dataset.view==='meus') loadMeus(); if(b.dataset.view==='painel') loadPainel(); if(b.dataset.view==='fornecedores') loadForn();})}
+function nav(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.view); if(b.dataset.view==='dash') loadDash(); if(b.dataset.view==='vendas') loadFin(); if(b.dataset.view==='produtos') loadProdAdmin(); if(b.dataset.view==='pessoas') loadPessoas(); if(b.dataset.view==='meus') loadMeus(); if(b.dataset.view==='painel') loadPainel(); if(b.dataset.view==='fornecedores') loadForn(); if(b.dataset.view==='encomendas') loadEncomendas();})}
 function aplicarPermissoes(){
   const isAdmin=me.is_admin, isFunc=me.tipo==='Funcionário';
   document.querySelectorAll('.admin').forEach(e=>e.style.display=isAdmin?'':'none');
@@ -50,9 +50,10 @@ async function loadMe(){
       if(me.foto){ $('boasFoto').src=me.foto; $('boasFoto').style.display='block'; }
       else $('boasFoto').style.display='none';
     }
-    if($('perfilInfo')) $('perfilInfo').innerHTML=`<p><b>${me.nome}</b> - ${me.telefone} - ${me.tipo} - ${me.bairro}</p>`;
+    if($('perfilInfo')) $('perfilInfo').innerHTML=`<p><b>${me.nome}</b> - ${me.telefone} - ${me.tipo} - ${me.bairro} - ${me.email}</p>`;
     if(me.foto && $('perfilFoto')){ $('perfilFoto').src=me.foto; $('perfilFoto').style.display='block'; }
     if($('pFoto') && me.foto) $('pFoto').value=me.foto;
+    if($('entLocal') && me.bairro) $('entLocal').value=me.bairro;
     loadProducts();
   }catch(e){ token=''; localStorage.removeItem('tongas_token'); document.body.classList.remove('logado'); if($('auth')){ $('auth').classList.remove('hidden'); $('auth').style.display='flex'; } if($('nav')) $('nav').style.display='none'; if($('telaBoasVindas')) $('telaBoasVindas').style.display='none'; }
 }
@@ -73,15 +74,92 @@ if($('btnVerSenha')) $('btnVerSenha').onclick=()=>{ const i=$('aSenha'); i.type=
 if($('btnVerSenha2')) $('btnVerSenha2').onclick=()=>{ const i=$('aSenha2'); i.type=i.type==='password'?'text':'password'; $('btnVerSenha2').textContent=i.type==='password'?'Ver':'Esconder'; };
 if($('btnLogout')) $('btnLogout').onclick=()=>{token='';localStorage.removeItem('tongas_token');location.reload()};
 if($('btnLogin')) $('btnLogin').onclick=async()=>{ if(!$('aTel').value||!$('aSenha').value){ $('authMsg').textContent='Mete número + senha.'; return; } try{ const r=await api('/api/login',{method:'POST',body:JSON.stringify({telefone:$('aTel').value,password:$('aSenha').value})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ $('authMsg').textContent=e.message } };
-if($('btnRegister')) $('btnRegister').onclick=async()=>{ const senhaCriar=$('aSenha2').value; const telCriar=$('aTel2').value; const msgEl=$('authMsg2'); if(!$('aNome').value||!telCriar||!senhaCriar){ msgEl.textContent='Preenche Nome, Número e Senha.'; return; } try{ const r=await api('/api/register',{method:'POST',body:JSON.stringify({nome:$('aNome').value,telefone:telCriar,email:$('aEmail').value,bairro:$('aBairro').value,tipo:$('aTipo').value,password:senhaCriar})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ msgEl.textContent=e.message; if(e.message.includes('Já tens conta')){ alert('Já tens conta! Vai para Entrar.'); $('tabEntrar').click(); } } };
-if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{ if(!cart.length) return alert('Carrinho vazio'); try{ const r=await api('/api/pedidos',{method:'POST',body:JSON.stringify({itens:cart,pagamento:$('pagamento').value})}); if($('cartMsg')) $('cartMsg').textContent=r.msg; alert(r.msg); window.open('/api/recibo/venda/'+r.venda_id+'?token='+token,'_blank'); cart=[]; renderCart(); loadProducts(); }catch(e){ if($('cartMsg')) $('cartMsg').textContent=e.message } };
-async function loadMeus(){ try{ const l=await api('/api/pedidos/meus'); $('meusList').innerHTML=l.map(x=>`<p>Pedido #${x.id} - ${x.itens} = ${x.total} MT - ${x.pagamento} - ${x.estado} - ${x.data} ✅ Confirmado</p>`).join('')||'<p>Sem pedidos</p>'; }catch(e){} }
+if($('btnRegister')) $('btnRegister').onclick=async()=>{ const senhaCriar=$('aSenha2').value; const telCriar=$('aTel2').value; const msgEl=$('authMsg2'); if(!$('aNome').value||!telCriar||!senhaCriar||!$('aBairro').value){ msgEl.textContent='Preenche Nome, Número, Localização e Senha. Email também é obrigatório para encomenda.'; return; } try{ const r=await api('/api/register',{method:'POST',body:JSON.stringify({nome:$('aNome').value,telefone:telCriar,email:$('aEmail').value,bairro:$('aBairro').value,tipo:$('aTipo').value,password:senhaCriar})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ msgEl.textContent=e.message; if(e.message.includes('Já tens conta')){ alert('Já tens conta! Vai para Entrar.'); $('tabEntrar').click(); } } };
+if($('btnLocal')) $('btnLocal').onclick=()=>{
+  if(!navigator.geolocation) return alert('Telemóvel não suporta localização');
+  alert('Aceita a localização no teu telemóvel...');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude, lng=pos.coords.longitude;
+    const link=`https://www.google.com/maps?q=${lat},${lng}`;
+    $('entMapa').value=link;
+    if(!$('entLocal').value) $('entLocal').value=`Localização GPS: ${lat}, ${lng}`;
+    alert('✅ Localização pega! Link: '+link);
+  }, ()=>alert('Negaste a localização. Escreve à mão ou cola link do Google Maps.'));
+};
+if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{
+  if(!cart.length) return alert('Carrinho vazio');
+  if(!me || !me.nome || !me.telefone) return alert('Tens de te Cadastrar primeiro com Nome + Número + Localização + Email para fazer encomenda!');
+  const loc=$('entLocal').value || me.bairro;
+  const mapa=$('entMapa').value;
+  if(!loc) return alert('Mete tua localização para entrega!');
+  try{
+    const r=await api('/api/pedidos',{method:'POST',body:JSON.stringify({itens:cart,pagamento:$('pagamento').value,localizacao:loc,mapa_link:mapa})});
+    alert('✅ Encomenda enviada! Aguarda confirmação do Admin. Vê em Meus Pedidos.');
+    window.open('/api/recibo/venda/'+r.venda_id+'?token='+token,'_blank');
+    cart=[]; renderCart(); loadProducts(); show('meus'); loadMeus();
+  }catch(e){ if($('cartMsg')) $('cartMsg').textContent=e.message }
+};
+async function loadMeus(){
+  try{
+    const l=await api('/api/pedidos/meus');
+    $('meusList').innerHTML=l.map(x=>`
+      <div class="venda-card"><div class="info"><b>Pedido #${x.id} - ${x.estado}</b>
+      <span>${x.itens} = ${x.total} MT - ${x.pagamento}</span>
+      <span>📍 ${x.localizacao||''} ${x.mapa_link?`<a href="${x.mapa_link}" target="_blank">Ver no Google Maps 🗺️</a>`:''}</span>
+      <span>${x.data}</span></div>
+      ${x.estado.includes('Cancelado')?'':`<button onclick="cancelarMeu(${x.id})" style="background:#b00020">Cancelar Encomenda</button>`}
+      </div>`).join('')||'<p>Sem pedidos. Faz tua primeira encomenda no Menu!</p>';
+  }catch(e){}
+}
+async function cancelarMeu(id){ if(!confirm('Cancelar esta encomenda?')) return; await api('/api/pedidos/'+id+'/cancelar',{method:'POST'}); alert('Encomenda cancelada'); loadMeus(); if(me && (me.is_admin || me.tipo==='Funcionário')) loadEncomendas(); }
+async function loadEncomendas(){
+  try{
+    const l=await api('/api/pedidos/todos');
+    $('encomendasList').innerHTML=l.map(x=>`
+      <div class="venda-card"><div class="info"><b>Pedido #${x.id} - ${x.cliente} (${x.telefone})</b>
+      <span>${x.itens} = ${x.total} MT - ${x.pagamento} - <b>${x.estado}</b></span>
+      <span>📍 Local: ${x.localizacao||'Não deu localização'}</span>
+      <span>${x.mapa_link?`<a href="${x.mapa_link}" target="_blank">🗺️ Abrir Localização no Google Maps</a>`:''} - ${x.data}</span></div>
+      <button onclick="confirmarPedido(${x.id})">✅ Confirmar</button>
+      <button onclick="cancelarMeu(${x.id})" style="background:#b00020">❌ Cancelar</button></div>`).join('')||'<p>Sem encomendas</p>';
+  }catch(e){}
+}
+async function confirmarPedido(id){ await api('/api/pedidos/'+id+'/confirmar',{method:'POST'}); alert('Pedido confirmado! Cliente já vê a confirmação em Meus Pedidos.'); loadEncomendas(); }
 let fotoProdManual='';
 if($('prFotoFile')) $('prFotoFile').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ fotoProdManual=r.result; if($('prFotoPreview')){ $('prFotoPreview').src=r.result; $('prFotoPreview').style.display='block'; } }; r.readAsDataURL(f); };
 if($('pFotoFile')) $('pFotoFile').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('pFoto').value=r.result; if($('perfilFoto')){ $('perfilFoto').src=r.result; $('perfilFoto').style.display='block'; } }; r.readAsDataURL(f); };
 if($('btnSalvarPerfil')) $('btnSalvarPerfil').onclick=async()=>{ try{ const r=await api('/api/me',{method:'PUT',body:JSON.stringify({nome:$('pNome').value,bairro:$('pBairro').value,email:$('pEmail').value,foto:$('pFoto').value})}); if($('perfilMsg')) $('perfilMsg').textContent=r.msg; loadMe(); }catch(e){ if($('perfilMsg')) $('perfilMsg').textContent=e.message } };
 if($('btnTrocarSenha')) $('btnTrocarSenha').onclick=async()=>{ try{ const r=await api('/api/me/senha',{method:'POST',body:JSON.stringify({antiga:$('senhaAntiga').value,nova:$('senhaNova').value})}); if($('perfilMsg')) $('perfilMsg').textContent=r.msg; }catch(e){ if($('perfilMsg')) $('perfilMsg').textContent=e.message } };
-async function loadDash(){ try{ const d=await api('/api/dashboard'); const total7=d.grafico.reduce((s,x)=>s+x.vendas,0); const avg=d.hoje.n?Math.round(d.hoje.vendas/d.hoje.n):0; if($('dbTotal')) $('dbTotal').textContent=total7+' MT'; if($('dbAvg')) $('dbAvg').textContent='Avg '+avg+' MT / pedido'; const meses=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; if($('dbMonths')) $('dbMonths').innerHTML=meses.map((m,i)=>`<button class="chip-v">${m}</button>`).join(''); const maxQ=Math.max(...d.mais_vendidos.map(x=>x.qtd),1); const nomes=['Hambúrguer','Prego','Sando','Batatas Fritas','Sumo','Coca-Cola Lata']; if($('dbGauges')) $('dbGauges').innerHTML=nomes.map(n=>{ const f=d.mais_vendidos.find(x=>x.produto.includes(n.split(' ')[0]))||{qtd:0}; const pct=Math.round(f.qtd/maxQ*100); return `<div class="db-gauge"><div class="donut" style="--p:${pct}%"><span>${pct}%</span></div><p>${n}</p></div>`; }).join(''); if($('dbByBairro')) $('dbByBairro').innerHTML=d.mais_vendidos.slice(0,5).map(x=>`<div class="db-bar"><span style="width:70px">${x.produto}</span><div class="track"><div class="fill" style="width:${x.qtd/maxQ*100}%"></div></div><b>${x.qtd}</b></div>`).join('')||'<p>Sem dados</p>'; const h1=Math.round(total7*0.3),h2=Math.round(total7*0.45),h3=total7-h1-h2; if($('dbByHora')) $('dbByHora').innerHTML=`<div class="db-bar"><span style="width:70px">Morning</span><div class="track"><div class="fill y" style="width:30%"></div></div><b>${h1} MT</b></div><div class="db-bar"><span style="width:70px">Mid-Day</span><div class="track"><div class="fill y" style="width:45%"></div></div><b>${h2} MT</b></div><div class="db-bar"><span style="width:70px">Evening</span><div class="track"><div class="fill y" style="width:25%"></div></div><b>${h3} MT</b></div>`; if($('dbByPag')) $('dbByPag').innerHTML=Object.entries(d.por_pagamento||{}).map(([k,v])=>`<div class="db-bar"><span style="width:70px">${k}</span><div class="track"><div class="fill" style="width:50%"></div></div><b>${v} MT</b></div>`).join('')||'<p>Sem dados</p>'; if($('dbWeekBars')) $('dbWeekBars').innerHTML=`<div class="db-weekbars">${d.grafico.map(x=>`<div style="height:${Math.max(10,x.vendas/Math.max(...d.grafico.map(y=>y.vendas),1)*60)}px"></div>`).join('')}</div>`; if($('recentes')) $('recentes').innerHTML=d.recentes.map(x=>`<div class="db-row"><span>${x.data} • <b>${x.cliente}</b> • ${x.produto} x${x.qtd}</span><span><b>${x.total} MT</b> • <a href="/api/recibo/venda/${x.id}?token=${token}" target="_blank">Recibo</a></span></div>`).join('')||'<p>Sem vendas</p>'; const c=$('chart').getContext('2d'); c.clearRect(0,0,520,110); const max=Math.max(...d.grafico.map(x=>x.vendas),1); c.strokeStyle='#7a1f3d'; c.lineWidth=2; c.beginPath(); d.grafico.forEach((x,i)=>{ const px=20+i*70, py=95-(x.vendas/max*70); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }); c.stroke(); d.grafico.forEach((x,i)=>{ const px=20+i*70, py=95-(x.vendas/max*70); c.fillStyle='#7a1f3d'; c.beginPath(); c.arc(px,py,4,0,7); c.fill(); }); }catch(e){} }
+async function loadDash(){
+  try{
+    const d=await api('/api/dashboard');
+    if(!products.length) products=await api('/api/products');
+    const total7=d.grafico.reduce((s,x)=>s+x.vendas,0);
+    const avg=d.hoje.n?Math.round(d.hoje.vendas/d.hoje.n):0;
+    if($('dbTotal')) $('dbTotal').textContent=total7+' MT';
+    if($('dbAvg')) $('dbAvg').textContent='Avg '+avg+' MT / pedido';
+    const meses=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if($('dbMonths')) $('dbMonths').innerHTML=meses.map((m,i)=>`<button class="chip-v">${m}</button>`).join('');
+    const maxQ=Math.max(...d.mais_vendidos.map(x=>x.qtd),1);
+    let todosNomes = products.map(p=>p.nome);
+    d.mais_vendidos.forEach(x=>{ if(!todosNomes.includes(x.produto)) todosNomes.push(x.produto); });
+    if($('dbGauges')) $('dbGauges').innerHTML=todosNomes.map(n=>{
+      const f=d.mais_vendidos.find(x=>x.produto===n)||{qtd:0};
+      const pct=Math.round(f.qtd/maxQ*100);
+      return `<div class="db-gauge"><div class="donut" style="--p:${pct}%"><span>${pct}%</span></div><p>${n}</p></div>`;
+    }).join('');
+    if($('dbByBairro')) $('dbByBairro').innerHTML=todosNomes.slice(0,10).map(n=>{
+      const f=d.mais_vendidos.find(x=>x.produto===n)||{qtd:0};
+      return `<div class="db-bar"><span style="width:70px">${n}</span><div class="track"><div class="fill" style="width:${f.qtd/maxQ*100}%"></div></div><b>${f.qtd}</b></div>`;
+    }).join('')||'<p>Sem dados</p>';
+    const h1=Math.round(total7*0.3),h2=Math.round(total7*0.45),h3=total7-h1-h2;
+    if($('dbByHora')) $('dbByHora').innerHTML=`<div class="db-bar"><span style="width:70px">Morning</span><div class="track"><div class="fill y" style="width:30%"></div></div><b>${h1} MT</b></div><div class="db-bar"><span style="width:70px">Mid-Day</span><div class="track"><div class="fill y" style="width:45%"></div></div><b>${h2} MT</b></div><div class="db-bar"><span style="width:70px">Evening</span><div class="track"><div class="fill y" style="width:25%"></div></div><b>${h3} MT</b></div>`;
+    if($('dbByPag')) $('dbByPag').innerHTML=Object.entries(d.por_pagamento||{}).map(([k,v])=>`<div class="db-bar"><span style="width:70px">${k}</span><div class="track"><div class="fill" style="width:50%"></div></div><b>${v} MT</b></div>`).join('')||'<p>Sem dados</p>';
+    if($('dbWeekBars')) $('dbWeekBars').innerHTML=`<div class="db-weekbars">${d.grafico.map(x=>`<div style="height:${Math.max(10,x.vendas/Math.max(...d.grafico.map(y=>y.vendas),1)*60)}px"></div>`).join('')}</div>`;
+    if($('recentes')) $('recentes').innerHTML=d.recentes.map(x=>`<div class="db-row"><span>${x.data} • <b>${x.cliente}</b> • ${x.produto} x${x.qtd}</span><span><b>${x.total} MT</b> • <a href="/api/recibo/venda/${x.id}?token=${token}" target="_blank">Recibo</a></span></div>`).join('')||'<p>Sem vendas</p>';
+    const c=$('chart').getContext('2d'); c.clearRect(0,0,520,110); const max=Math.max(...d.grafico.map(x=>x.vendas),1); c.strokeStyle='#7a1f3d'; c.lineWidth=2; c.beginPath(); d.grafico.forEach((x,i)=>{ const px=20+i*70, py=95-(x.vendas/max*70); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }); c.stroke(); d.grafico.forEach((x,i)=>{ const px=20+i*70, py=95-(x.vendas/max*70); c.fillStyle='#7a1f3d'; c.beginPath(); c.arc(px,py,4,0,7); c.fill(); });
+  }catch(e){}
+}
 async function loadFin(){ try{ const f=await api('/api/financeiro'); if($('finResumo')) $('finResumo').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><div style="background:#1f1f1f;padding:14px;border-radius:12px;flex:1">Entradas<br><b>${f.resumo.entradas} MT</b></div><div style="background:#1f1f1f;padding:14px;border-radius:12px;flex:1">Saídas<br><b>${f.resumo.saidas} MT</b></div><div style="background:#ff6a00;padding:14px;border-radius:12px;flex:1">Dívidas<br><b>${f.resumo.dividas} MT</b></div></div>`; if($('vendaForm')) $('vendaForm').innerHTML=products.map(p=>`<div class="venda-card"><img src="${fotoFix(p)}" onerror="this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400'"><div class="info"><b>${p.nome}</b><span>${p.preco} MT • Stock: ${p.stock}</span></div><button onclick="vender(${p.id})">Vender</button></div>`).join(''); if($('finDividas')){ const divs=f.vendas.filter(v=>v.estado==='Dívida'); $('finDividas').innerHTML=divs.length? divs.map(v=>`<div class="venda-card"><div class="info"><b>${v.cliente}</b><span>${v.produto} • ${v.total} MT</span></div><button onclick="pagarDivida(${v.id})">Pagar</button></div>`).join('') : '<p class="muted">Sem dívidas ✅</p>'; } }catch(e){} }
 async function pagarDivida(id){ if(!confirm('Marcar esta dívida como Paga?')) return; await api('/api/vendas/'+id+'/pagar',{method:'POST'}); alert('Dívida paga!'); loadFin(); }
 async function vender(id){ const cliente=prompt('Nome cliente','Cliente Balcão'); const tel=prompt('Telemovel',''); const pago=prompt('Valor pago',''); try{ const r=await api('/api/vendas',{method:'POST',body:JSON.stringify({produto_id:id,qtd:1,cliente:cliente||'Cliente Balcão',cliente_tel:tel||'',pagamento:'Dinheiro',valor_pago:parseFloat(pago||0)})}); alert('Venda OK: '+r.total+' MT'); window.open('/api/recibo/venda/'+r.venda_id+'?token='+token,'_blank'); loadProducts(); loadFin(); }catch(e){ alert(e.message)} }
@@ -94,7 +172,7 @@ async function delProd(id){ if(confirm('Apagar produto?')){ await api('/api/prod
 async function loadPessoas(){ try{ const l=await api('/api/pessoas'); $('pessoasList').innerHTML=l.map(x=>`<p>${x.nome} (${x.telefone}) - ${x.tipo} - ${x.active?'Ativo ✅':'Demitido / Bloqueado ❌'} <button onclick="demitir(${x.id})">Demitir</button> <button onclick="reativar(${x.id})">Reativar</button></p>`).join(''); }catch(e){} }
 async function demitir(id){ if(!confirm('Demitir esta pessoa? Ela não vai conseguir entrar.')) return; const r=await api('/api/pessoas/'+id+'/demitir',{method:'POST'}); alert(r.msg); loadPessoas(); }
 async function reativar(id){ await api('/api/pessoas/'+id+'/reativar',{method:'POST'}); alert('Reativado'); loadPessoas(); }
-async function loadPainel(){ try{ const h=await api('/api/historico'); if($('histVendas')) $('histVendas').innerHTML=h.vendas.map(v=>`<p>${v.data} - ${v.cliente} - ${v.produto} x${v.qtd} = ${v.total} MT - ${v.pagamento} - ${v.estado} - Vendedor: ${v.vendedor}</p>`).join('')||'<p>Sem vendas</p>'; if($('histPedidos')) $('histPedidos').innerHTML=h.pedidos.map(p=>`<p>Pedido #${p.id} - ${p.data} - ${p.cliente} - ${p.itens} = ${p.total} MT</p>`).join('')||'<p>Sem pedidos</p>'; if($('histCompras')) $('histCompras').innerHTML=(h.compras||[]).map(c=>`<p>${c.data} - Comprou ${c.qtd}x ${c.produto} de ${c.fornecedor} = ${c.total} MT</p>`).join('')||'<p>Sem compras</p>'; if($('histLogs')) $('histLogs').innerHTML=h.logs.map(l=>`<p>${l.data} - ${l.quem} (${l.tipo}) - ${l.acao} - ${l.detalhe}</p>`).join(''); }catch(e){} }
+async function loadPainel(){ try{ const h=await api('/api/historico'); if($('histVendas')) $('histVendas').innerHTML=h.vendas.map(v=>`<p>${v.data} - ${v.cliente} - ${v.produto} x${v.qtd} = ${v.total} MT - ${v.pagamento} - ${v.estado} - Vendedor: ${v.vendedor}</p>`).join('')||'<p>Sem vendas</p>'; if($('histPedidos')) $('histPedidos').innerHTML=h.pedidos.map(p=>`<p>Pedido #${p.id} - ${p.data} - ${p.cliente} - ${p.itens} = ${p.total} MT - ${p.estado} - 📍 ${p.localizacao||''} ${p.mapa_link?`<a href="${p.mapa_link}" target="_blank">Maps</a>`:''}</p>`).join('')||'<p>Sem pedidos</p>'; if($('histCompras')) $('histCompras').innerHTML=(h.compras||[]).map(c=>`<p>${c.data} - Comprou ${c.qtd}x ${c.produto} de ${c.fornecedor} = ${c.total} MT</p>`).join('')||'<p>Sem compras</p>'; if($('histLogs')) $('histLogs').innerHTML=h.logs.map(l=>`<p>${l.data} - ${l.quem} (${l.tipo}) - ${l.acao} - ${l.detalhe}</p>`).join(''); }catch(e){} }
 if($('btnLimparHist')) $('btnLimparHist').onclick=async()=>{ if(!confirm('Limpar TODA história? Vendas, Pedidos, Compras, Logs vão apagar.')) return; await api('/api/historico/limpar',{method:'POST'}); alert('História limpa!'); loadPainel(); };
 if($('btnAddForn')) $('btnAddForn').onclick=async()=>{ await api('/api/fornecedores',{method:'POST',body:JSON.stringify({nome:$('fNome').value,telefone:$('fTel').value,produto:$('fProd').value,preco_compra:parseFloat($('fPreco').value||0)})}); alert('Fornecedor adicionado'); loadForn(); };
 async function loadForn(){ try{ const l=await api('/api/fornecedores'); $('fornList').innerHTML=l.map(x=>`<p>${x.nome} - ${x.telefone} - Fornece: ${x.produto} - ${x.preco_compra} MT <button onclick="delForn(${x.id})">Apagar</button></p>`).join('')||'<p>Sem fornecedores</p>'; }catch(e){} }
