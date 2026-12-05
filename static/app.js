@@ -12,7 +12,6 @@ function aplicarPermissoes(){
   document.querySelectorAll('.staff').forEach(e=>e.style.display=(isAdmin||isFunc)?'':'none');
   document.querySelectorAll('.nav-cliente').forEach(e=>e.style.display='');
 }
-// TEMA PRETO / BRANCO - funciona nos 2 botões, com e sem login
 function aplicarTemaVisual(tema){
   document.body.dataset.tema=tema;
   const txt=tema==='branco'?'☀️ Branco':'🌙 Escuro';
@@ -28,8 +27,6 @@ async function trocarTema(){
 if($('btnTemaTop')) $('btnTemaTop').onclick=trocarTema;
 if($('btnTema')) $('btnTema').onclick=trocarTema;
 (function(){ const s=localStorage.getItem('tongas_tema'); if(s) aplicarTemaVisual(s); })();
-
-// 3 TELAS: 1 Login / 2 Boas-vindas com nome / 3 Sistema
 async function loadMe(){
   if(!token){
     if($('auth')){ $('auth').classList.remove('hidden'); $('auth').style.display='flex'; }
@@ -46,7 +43,6 @@ async function loadMe(){
     if($('btnLogout')) $('btnLogout').classList.remove('hidden');
     if(me.tema) aplicarTemaVisual(me.tema);
     aplicarPermissoes();
-    // TELA 2 - só boas-vindas, esconde tudo
     document.querySelectorAll('.view').forEach(e=>{ e.classList.add('hidden'); e.style.display='none'; });
     if($('telaBoasVindas')){ $('telaBoasVindas').classList.remove('hidden'); $('telaBoasVindas').style.display='flex'; }
     if($('boasNome')) $('boasNome').textContent=`Bem-vindo(a), ${me.nome}! 🍔`;
@@ -66,8 +62,6 @@ if($('btnEntrarSistema')) $('btnEntrarSistema').onclick=()=>{
   show('menu');
 };
 if($('btnSairBoas')) $('btnSairBoas').onclick=()=>{ token=''; localStorage.removeItem('tongas_token'); location.reload(); };
-
-// FOTOS CERTAS + MANUAL
 const FOTO_FALLBACK={"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600","Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600","Batatas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600","Bolo":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600","Bolo de Chocolate":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600","Batido":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600","Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600","Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600","Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600","Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600","Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600","Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600","Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=600","Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600","Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600","Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600","Frango Assado":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600","Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600","Cachorro":"https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=600","Churrasco":"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600"};
 function fotoFix(p){ if(p.foto) return p.foto; for(const k of Object.keys(FOTO_FALLBACK).sort((a,b)=>b.length-a.length)){ if(p.nome.toLowerCase().includes(k.toLowerCase())) return FOTO_FALLBACK[k]; } return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"; }
 async function loadProducts(){ try{ products=await api('/api/products'); }catch(e){ return; } const q=(($('busca')&&$('busca').value)||'').toLowerCase(); if(!$('grid')) return; $('grid').innerHTML=products.filter(p=>p.nome.toLowerCase().includes(q)).map(p=>`<div class="prod"><img src="${fotoFix(p)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600'"><h3>${p.nome}</h3><p>${p.categoria}</p><p class="price">${p.preco} MT</p><button onclick="addCart(${p.id})" ${!p.disponivel?'disabled':''}>Adicionar</button></div>`).join(''); }
@@ -82,8 +76,6 @@ if($('btnLogin')) $('btnLogin').onclick=async()=>{ if(!$('aTel').value||!$('aSen
 if($('btnRegister')) $('btnRegister').onclick=async()=>{ const senhaCriar=$('aSenha2').value; const telCriar=$('aTel2').value; const msgEl=$('authMsg2'); if(!$('aNome').value||!telCriar||!senhaCriar){ msgEl.textContent='Preenche Nome, Número e Senha.'; return; } try{ const r=await api('/api/register',{method:'POST',body:JSON.stringify({nome:$('aNome').value,telefone:telCriar,email:$('aEmail').value,bairro:$('aBairro').value,tipo:$('aTipo').value,password:senhaCriar})}); token=r.token; localStorage.setItem('tongas_token',token); loadMe(); }catch(e){ msgEl.textContent=e.message; if(e.message.includes('Já tens conta')){ alert('Já tens conta! Vai para Entrar.'); $('tabEntrar').click(); } } };
 if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{ if(!cart.length) return alert('Carrinho vazio'); try{ const r=await api('/api/pedidos',{method:'POST',body:JSON.stringify({itens:cart,pagamento:$('pagamento').value})}); if($('cartMsg')) $('cartMsg').textContent=r.msg; alert(r.msg); window.open('/api/recibo/venda/'+r.venda_id+'?token='+token,'_blank'); cart=[]; renderCart(); loadProducts(); }catch(e){ if($('cartMsg')) $('cartMsg').textContent=e.message } };
 async function loadMeus(){ try{ const l=await api('/api/pedidos/meus'); $('meusList').innerHTML=l.map(x=>`<p>Pedido #${x.id} - ${x.itens} = ${x.total} MT - ${x.pagamento} - ${x.estado} - ${x.data} ✅ Confirmado</p>`).join('')||'<p>Sem pedidos</p>'; }catch(e){} }
-
-// FOTO MANUAL - PRODUTO + PERFIL (galeria)
 let fotoProdManual='';
 if($('prFotoFile')) $('prFotoFile').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ fotoProdManual=r.result; if($('prFotoPreview')){ $('prFotoPreview').src=r.result; $('prFotoPreview').style.display='block'; } }; r.readAsDataURL(f); };
 if($('pFotoFile')) $('pFotoFile').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('pFoto').value=r.result; if($('perfilFoto')){ $('perfilFoto').src=r.result; $('perfilFoto').style.display='block'; } }; r.readAsDataURL(f); };
