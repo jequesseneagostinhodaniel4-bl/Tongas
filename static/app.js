@@ -80,10 +80,11 @@ if($('btnLocal')) $('btnLocal').onclick=()=>{
   alert('Aceita a localização no teu telemóvel...');
   navigator.geolocation.getCurrentPosition(pos=>{
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
-    const link=`https://www.google.com/maps?q=${lat},${lng}`;
+    const link=`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
     $('entMapa').value=link;
-    if(!$('entLocal').value) $('entLocal').value=`Localização GPS: ${lat}, ${lng}`;
-    alert('✅ Localização pega! Link: '+link);
+    if(!$('entLocal').value) $('entLocal').value=`Cliente está aqui: ${lat}, ${lng}`;
+    if($('mapaPreview')){ $('mapaPreview').innerHTML=`<iframe src="https://www.google.com/maps?q=${lat},${lng}&z=18&output=embed" width="100%" height="220" style="border:0;border-radius:12px" loading="lazy"></iframe><p><a href="${link}" target="_blank">📍 Abrir minha localização exata no Google Maps</a></p>`; $('mapaPreview').style.display='block'; }
+    alert('✅ Localização exata pega! Admin vai abrir direto no teu pin.');
   }, ()=>alert('Negaste a localização. Escreve à mão ou cola link do Google Maps.'));
 };
 if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{
@@ -115,13 +116,22 @@ async function cancelarMeu(id){ if(!confirm('Cancelar esta encomenda?')) return;
 async function loadEncomendas(){
   try{
     const l=await api('/api/pedidos/todos');
-    $('encomendasList').innerHTML=l.map(x=>`
+    $('encomendasList').innerHTML=l.map(x=>{
+      const coords=(x.mapa_link||'').split('query=')[1]||'';
+      const dest=encodeURIComponent(coords||x.localizacao||'');
+      return `
       <div class="venda-card"><div class="info"><b>Pedido #${x.id} - ${x.cliente} (${x.telefone})</b>
       <span>${x.itens} = ${x.total} MT - ${x.pagamento} - <b>${x.estado}</b></span>
       <span>📍 Local: ${x.localizacao||'Não deu localização'}</span>
-      <span>${x.mapa_link?`<a href="${x.mapa_link}" target="_blank">🗺️ Abrir Localização no Google Maps</a>`:''} - ${x.data}</span></div>
+      <span>${x.mapa_link?`
+        <br><a href="${x.mapa_link}" target="_blank" style="display:inline-block;background:#1a73e8;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">📍 ABRIR LOCALIZAÇÃO EXATA DO CLIENTE</a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" style="display:inline-block;background:#34a853;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">🧭 COMO CHEGAR ATÉ ELE</a>
+        <br><button onclick="navigator.clipboard.writeText('${x.mapa_link}');alert('Link copiado! Cola no WhatsApp')">📋 Copiar Link</button>
+        <br><iframe src="https://www.google.com/maps?q=${coords}&z=17&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe>
+      `: 'Cliente não mandou localização ❌'} - ${x.data}</span></div>
       <button onclick="confirmarPedido(${x.id})">✅ Confirmar</button>
-      <button onclick="cancelarMeu(${x.id})" style="background:#b00020">❌ Cancelar</button></div>`).join('')||'<p>Sem encomendas</p>';
+      <button onclick="cancelarMeu(${x.id})" style="background:#b00020">❌ Cancelar</button></div>`;
+    }).join('')||'<p>Sem encomendas</p>';
   }catch(e){}
 }
 async function confirmarPedido(id){ await api('/api/pedidos/'+id+'/confirmar',{method:'POST'}); alert('Pedido confirmado! Cliente já vê a confirmação em Meus Pedidos.'); loadEncomendas(); }
