@@ -12,9 +12,28 @@ async function loadMe(){
  $('perfilInfo').innerHTML=`<p>${me.nome} - ${me.telefone} - ${me.tipo} - ${me.bairro}</p>`;
  show('menu'); loadProducts(); }catch(e){ token=''; localStorage.removeItem('tongas_token'); }
 }
+const FOTO_FALLBACK = {
+  "Água": "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400",
+  "Batatas Fritas": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400",
+  "Batido Pulso Runner": "https://images.unsplash.com/photo-1553787499-6f9133860278?w=400",
+  "Sumo Cappy": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400",
+  "Hambúrguer": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400",
+  "Coca-Cola Lata": "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400",
+  "Sumo Natural": "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400",
+  "Prego": "https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=400",
+  "Sanduíche / Sando": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400",
+  "Sumo": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400"
+};
+function fotoFix(p){
+  if(!p.foto || p.foto.includes("/static/img/")) return FOTO_FALLBACK[p.nome] || "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400";
+  return p.foto;
+}
 async function loadProducts(){
  products=await api('/api/products'); const q=($('busca').value||'').toLowerCase();
- $('grid').innerHTML=products.filter(p=>p.nome.toLowerCase().includes(q)).map(p=>`<div class="prod"><img src="${p.foto||'/static/img/logo.png'}" onerror="this.src='/static/img/logo.png'"><h3>${p.nome}</h3><p>${p.categoria} | Stock: ${p.stock} ${p.stock<=p.stock_minimo?' - A ACABAR':''}</p><p class="price">${p.preco} MT</p><button onclick="addCart(${p.id})" ${!p.disponivel||p.stock<=0?'disabled':''}>${p.disponivel&&p.stock>0?'Adicionar':'Indisponível'}</button></div>`).join('');
+ $('grid').innerHTML=products.filter(p=>p.nome.toLowerCase().includes(q)).map(p=>{
+   const foto = fotoFix(p);
+   return `<div class="prod"><img src="${foto}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400'"><h3>${p.nome}</h3><p>${p.categoria} | Stock: ${p.stock} ${p.stock<=p.stock_minimo?' - A ACABAR':''}</p><p class="price">${p.preco} MT</p><button onclick="addCart(${p.id})" ${!p.disponivel||p.stock<=0?'disabled':''}>${p.disponivel&&p.stock>0?'Adicionar':'Indisponível'}</button></div>`
+ }).join('');
 }
 function addCart(id){ const p=products.find(x=>x.id===id); const ex=cart.find(x=>x.produto_id===id); if(ex) ex.qtd++; else cart.push({produto_id:id,qtd:1}); renderCart(); alert(p.nome+' adicionado'); }
 function renderCart(){ $('cartCount').textContent=cart.reduce((s,x)=>s+x.qtd,0); let tot=0; $('cartList').innerHTML=cart.map((it,i)=>{const p=products.find(x=>x.id===it.produto_id); tot+=p.preco*it.qtd; return `<p>${p.nome} x ${it.qtd} = ${p.preco*it.qtd} MT <button onclick="cart.splice(${i},1);renderCart()">Remover</button></p>`}).join('')||'<p>Carrinho vazio</p>'; $('cartTotal').innerHTML=`<b>Total: ${tot} MT</b>`; }
