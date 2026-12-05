@@ -5,6 +5,20 @@ function show(v){
   if(me && (me.is_admin || me.tipo==='Funcionário') && (v==='carrinho' || v==='meus')){ alert('🚫 Admin / Funcionário não tem Carrinho nem Meus Pedidos. Vê em Encomendas Clientes.'); show('encomendas'); loadEncomendas(); return; }
   document.querySelectorAll('.view').forEach(e=>{ e.classList.add('hidden'); e.style.display='none'; });
   const el=$('view-'+v); if(el){ el.classList.remove('hidden'); el.style.display='block'; }
+  if(v==='carrinho') pegarLocalizacaoAutomatica();
+}
+function pegarLocalizacaoAutomatica(){
+  if(!$('entMapa') || $('entMapa').value) return;
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude, lng=pos.coords.longitude;
+    const link=`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+    if($('entMapa')) $('entMapa').value=link;
+    if($('mapaPreview')){
+      $('mapaPreview').innerHTML=`<iframe src="https://www.google.com/maps?q=${lat},${lng}&z=18&output=embed" width="100%" height="220" style="border:0;border-radius:12px" loading="lazy"></iframe><p>📍 Localização exacta apanhada: ${lat}, ${lng}</p>`;
+      $('mapaPreview').style.display='block';
+    }
+  }, ()=>{}, {timeout:5000});
 }
 function nav(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.view); if(b.dataset.view==='dash') loadDash(); if(b.dataset.view==='vendas') loadFin(); if(b.dataset.view==='produtos') loadProdAdmin(); if(b.dataset.view==='pessoas') loadPessoas(); if(b.dataset.view==='meus') loadMeus(); if(b.dataset.view==='painel') loadPainel(); if(b.dataset.view==='fornecedores') loadForn(); if(b.dataset.view==='encomendas') loadEncomendas();})}
 function aplicarPermissoes(){
@@ -102,7 +116,8 @@ if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{
   if(!cart.length) return alert('Carrinho vazio');
   if(!me || !me.nome || !me.telefone) return alert('Tens de te Cadastrar primeiro com Nome + Número + Localização + Email para fazer encomenda!');
   const loc=$('entLocal').value || me.bairro;
-  const mapa=$('entMapa').value;
+  let mapa=($('entMapa').value||'').trim();
+  if(mapa && !mapa.startsWith('http')) mapa='';
   if(!loc) return alert('Mete tua localização para entrega!');
   try{
     const r=await api('/api/pedidos',{method:'POST',body:JSON.stringify({itens:cart,pagamento:$('pagamento').value,localizacao:loc,mapa_link:mapa})});
@@ -119,14 +134,17 @@ async function loadMeus(){
   if(me && (me.is_admin || me.tipo==='Funcionário')) return;
   try{
     const l=await api('/api/pedidos/meus');
-    $('meusList').innerHTML=l.map(x=>`
+    $('meusList').innerHTML=l.map(x=>{
+      const mapaLink=(x.mapa_link||'').trim().startsWith('http') ? x.mapa_link : '';
+      return `
       <div class="venda-card"><div class="info"><b>Pedido #${x.id} - ${x.estado}</b>
       <span>${x.itens} = ${x.total} MT - ${x.pagamento}</span>
-      <span>📍 ${x.localizacao||''} ${x.mapa_link?`<a href="${x.mapa_link}" target="_blank">Ver no Google Maps 🗺️</a>`:''}</span>
+      <span>📍 ${x.localizacao||''} ${mapaLink?`<a href="${mapaLink}" target="_blank">Ver no Google Maps 🗺️</a>`:''}</span>
       <span>${x.data}</span></div>
       <button onclick="abrirRecibo({id:${x.id},venda_id:${x.venda_id||0}})">🧾 Imprimir Recibo</button>
       ${x.estado.includes('Cancelado')?'':`<button onclick="cancelarMeu(${x.id})" style="background:#b00020">Cancelar Encomenda</button>`}
-      </div>`).join('')||'<p>Sem pedidos. Faz tua primeira encomenda no Menu!</p>';
+      </div>`;
+    }).join('')||'<p>Sem pedidos. Faz tua primeira encomenda no Menu!</p>';
   }catch(e){}
 }
 async function cancelarMeu(id){ if(!confirm('Cancelar esta encomenda?')) return; await api('/api/pedidos/'+id+'/cancelar',{method:'POST'}); alert('Encomenda cancelada'); loadMeus(); if(me && (me.is_admin || me.tipo==='Funcionário')) loadEncomendas(); }
@@ -134,21 +152,23 @@ async function loadEncomendas(){
   try{
     const l=await api('/api/pedidos/todos');
     $('encomendasList').innerHTML=l.map(x=>{
+      const mapaLink=(x.mapa_link||'').trim().startsWith('http') ? (x.mapa_link||'').trim() : '';
       let coords='';
-      const m=(x.mapa_link||'').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      const m=(mapaLink||'').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
       if(m) coords=m[1]+','+m[2];
-      else coords=(x.mapa_link||'').split('query=')[1]||'';
+      else coords=(mapaLink||'').split('query=')[1]||'';
       const dest=encodeURIComponent(coords||x.localizacao||'');
+      const nomeLocal=(x.localizacao||'LOCALIZAÇÃO').toUpperCase();
       return `
       <div class="venda-card"><div class="info"><b>Pedido #${x.id} - ${x.cliente} (${x.telefone})</b>
       <span>${x.itens} = ${x.total} MT - ${x.pagamento} - <b>${x.estado}</b></span>
       <span>📍 Local: ${x.localizacao||'Não deu localização'}</span>
-      <span>${x.mapa_link?`
-        <br><a href="${x.mapa_link}" target="_blank" style="display:inline-block;background:#1a73e8;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">📍 ABRIR LOCALIZAÇÃO EXATA DO CLIENTE</a>
+      <span>${mapaLink?`
+        <br><a href="${mapaLink}" target="_blank" style="display:inline-block;background:#1a73e8;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">📍 ABRIR LOCALIZAÇÃO EXATA DO CLIENTE</a>
         <a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" style="display:inline-block;background:#34a853;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">🧭 COMO CHEGAR ATÉ ELE</a>
-        <br><button onclick="navigator.clipboard.writeText('${x.mapa_link}');alert('Link copiado! Cola no WhatsApp')">📋 Copiar Link</button>
+        <br><button onclick="navigator.clipboard.writeText('${mapaLink}');alert('Link copiado! Cola no WhatsApp')">📋 Copiar Link</button>
         <br><iframe src="https://www.google.com/maps?q=${dest}&z=17&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe>
-      `: (x.localizacao ? `<br><iframe src="https://www.google.com/maps?q=${dest}&z=15&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe><br><span>Cliente não mandou pin exato, mapa mostra o bairro ❌</span>` : 'Cliente não mandou localização ❌')} - ${x.data}</span></div>
+      `: (x.localizacao ? `<br><a href="https://www.google.com/maps/search/?api=1&query=${dest}" target="_blank" style="display:inline-block;background:#1a73e8;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">📍 ABRIR ${nomeLocal} NO MAPS</a><br><a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" style="display:inline-block;background:#34a853;color:#fff;padding:10px 14px;border-radius:20px;font-weight:800;text-decoration:none;margin:6px 0">🧭 COMO CHEGAR ATÉ ELE</a><br><iframe src="https://www.google.com/maps?q=${dest}&z=15&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe><br><span>Cliente não mandou pin exato, mapa mostra o bairro dele</span>` : 'Cliente não mandou localização ❌')} - ${x.data}</span></div>
       <button onclick="abrirRecibo({id:${x.id},venda_id:${x.venda_id||0}})">🧾 Recibo</button>
       <button onclick="confirmarPedido(${x.id})">✅ Confirmar</button>
       <button onclick="cancelarMeu(${x.id})" style="background:#b00020">❌ Cancelar</button></div>`;
