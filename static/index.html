@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TONGA'S BBQ</title><link rel="stylesheet" href="/static/style.css"></head>
 <body data-tema="preto">
-<header class="top"><img src="/static/img/logo.png" class="logo" alt="Tongas BBQ"><div><h1>TONGA'S BBQ</h1><p>GOOD IS NICE - Hambúrguer, Prego, Sando, Batatas, Sumos</p></div>
+<header class="top"><img src="/static/img/logo.png" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200'" class="logo" alt="Tongas BBQ"><div><h1>TONGA'S BBQ</h1><p>GOOD IS NICE - Hambúrguer, Prego, Sando, Batatas, Sumos</p></div>
 <div class="top-actions"><button id="btnTema">Tema Branco</button><button id="btnLogout" class="hidden">Sair</button></div></header>
 <nav id="nav" class="nav hidden">
 <button data-view="menu">Menu</button><button data-view="carrinho">Carrinho (<span id="cartCount">0</span>)</button>
@@ -30,7 +30,7 @@
 <button id="btnTrocarSenha">Trocar Senha</button><p id="perfilMsg"></p></section>
 <section id="view-dash" class="view hidden"><h2>Dashboard</h2><div id="dashCards" class="cards"></div><canvas id="chart" width="700" height="140"></canvas><h3>Mais Vendidos</h3><div id="maisVendidos"></div><h3>Vendas Recentes</h3><div id="recentes"></div><h3>Alertas Stock</h3><div id="alertas"></div></section>
 <section id="view-vendas" class="view hidden"><h2>Registar Venda Presencial (Funcionário)</h2><div id="vendaForm"></div><h3>Despesas</h3><input id="dDesc" placeholder="Descrição despesa"><input id="dValor" type="number" placeholder="Valor MT"><button id="btnDespesa">Registar Despesa</button><h3>Financeiro</h3><div id="finResumo"></div></section>
-<section id="view-produtos" class="view hidden"><h2>Gerir Produtos (Admin)</h2><input id="prNome" placeholder="Nome"><input id="prCat" placeholder="Categoria"><input id="prPreco" type="number" placeholder="Preço MT"><input id="prCusto" type="number" placeholder="Custo MT"><input id="prStock" type="number" placeholder="Stock"><input id="prFoto" placeholder="Foto ex: /static/img/hamburguer.jpg"><button id="btnAddProd">Adicionar Produto</button><div id="prodAdmin"></div></section>
+<section id="view-produtos" class="view hidden"><h2>Gerir Produtos (Admin)</h2><input id="prNome" placeholder="Nome"><input id="prCat" placeholder="Categoria"><input id="prPreco" type="number" placeholder="Preço MT"><input id="prCusto" type="number" placeholder="Custo MT"><input id="prStock" type="number" placeholder="Stock"><input id="prFoto" placeholder="Foto - cola link da imagem (ex: https://...)"><button id="btnAddProd">Adicionar Produto</button><div id="prodAdmin"></div></section>
 <section id="view-pessoas" class="view hidden"><h2>Pessoas</h2><p class="muted">Funcionário cria a sua conta sozinho. Aqui o Admin só vê, desativa e reativa.</p><div id="pessoasList"></div></section>
 <section id="view-fecho" class="view hidden"><h2>Fecho Diário (Admin)</h2><button id="btnFecho">Confirmar Fecho de Hoje</button><div id="fechoResult"></div><button id="btnExcel">Exportar Excel</button><div id="logs"></div></section>
 </main><footer>TONGA'S BBQ - Matola, Moçambique | Pagamento: Dinheiro, M-Pesa, e-Mola</footer>
