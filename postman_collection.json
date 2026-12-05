@@ -1,0 +1,17 @@
+{
+  "info": {"name": "TONGAS BBQ", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "item": [
+    {"name": "Health", "request": {"method": "GET", "url": "{{base}}/api/health"}},
+    {"name": "Register Cliente", "request": {"method": "POST", "url": "{{base}}/api/register", "body": {"mode": "raw", "raw": "{\"nome\":\"Teste\",\"telefone\":\"840000001\",\"password\":\"1234\"}"}}},
+    {"name": "Login", "request": {"method": "POST", "url": "{{base}}/api/login", "body": {"mode": "raw", "raw": "{\"telefone\":\"840000000\",\"password\":\"1234\"}"}}},
+    {"name": "Me", "request": {"method": "GET", "url": "{{base}}/api/me"}},
+    {"name": "Products", "request": {"method": "GET", "url": "{{base}}/api/products"}},
+    {"name": "Criar Pedido", "request": {"method": "POST", "url": "{{base}}/api/pedidos", "body": {"mode": "raw", "raw": "{\"itens\":[{\"produto_id\":1,\"qtd\":2}],\"pagamento\":\"M-Pesa\"}"}}},
+    {"name": "Venda Presencial", "request": {"method": "POST", "url": "{{base}}/api/vendas", "body": {"mode": "raw", "raw": "{\"produto_id\":5,\"qtd\":1,\"cliente\":\"Cliente Balcao\",\"pagamento\":\"Dinheiro\"}"}}},
+    {"name": "Dashboard", "request": {"method": "GET", "url": "{{base}}/api/dashboard"}},
+    {"name": "Fecho Diario", "request": {"method": "POST", "url": "{{base}}/api/fecho-diario"}},
+    {"name": "Recibo Venda", "request": {"method": "GET", "url": "{{base}}/api/recibo/venda/1"}},
+    {"name": "Export Excel", "request": {"method": "GET", "url": "{{base}}/api/export/excel"}}
+  ],
+  "variable": [{"key": "base", "value": "http://localhost:8000"}]
+}
