@@ -2,15 +2,25 @@ let token=localStorage.getItem('tongas_token')||'', me=null, products=[], cart=[
 const $=id=>document.getElementById(id);
 const api=(p,opt={})=>fetch(p,{...opt,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(opt.headers||{})}}).then(r=>r.json().then(j=>{if(!r.ok) throw new Error(j.detail||'Erro');return j}));
 function show(v){
+  if(me && (me.is_admin || me.tipo==='Funcionário') && (v==='carrinho' || v==='meus')){ alert('🚫 Admin / Funcionário não tem Carrinho nem Meus Pedidos. Vê em Encomendas Clientes.'); show('encomendas'); loadEncomendas(); return; }
   document.querySelectorAll('.view').forEach(e=>{ e.classList.add('hidden'); e.style.display='none'; });
   const el=$('view-'+v); if(el){ el.classList.remove('hidden'); el.style.display='block'; }
 }
 function nav(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.view); if(b.dataset.view==='dash') loadDash(); if(b.dataset.view==='vendas') loadFin(); if(b.dataset.view==='produtos') loadProdAdmin(); if(b.dataset.view==='pessoas') loadPessoas(); if(b.dataset.view==='meus') loadMeus(); if(b.dataset.view==='painel') loadPainel(); if(b.dataset.view==='fornecedores') loadForn(); if(b.dataset.view==='encomendas') loadEncomendas();})}
 function aplicarPermissoes(){
   const isAdmin=me.is_admin, isFunc=me.tipo==='Funcionário';
+  const eStaff=isAdmin||isFunc;
   document.querySelectorAll('.admin').forEach(e=>e.style.display=isAdmin?'':'none');
-  document.querySelectorAll('.staff').forEach(e=>e.style.display=(isAdmin||isFunc)?'':'none');
-  document.querySelectorAll('.nav-cliente').forEach(e=>e.style.display='');
+  document.querySelectorAll('.staff').forEach(e=>e.style.display=eStaff?'':'none');
+  document.querySelectorAll('.nav-cliente').forEach(e=>{
+    const v=e.dataset.view;
+    if(eStaff && (v==='carrinho' || v==='meus')) e.style.display='none';
+    else e.style.display='';
+  });
+  if(eStaff){
+    if($('view-carrinho')) $('view-carrinho').innerHTML='<h2>🚫 Admin / Funcionário não tem Carrinho</h2><p>Encomenda é só para Cliente. Vê as encomendas em <b>Encomendas Clientes</b>.</p>';
+    if($('view-meus')) $('view-meus').innerHTML='<h2>🚫 Admin / Funcionário não tem Meus Pedidos</h2><p>Vê todos os pedidos em <b>Encomendas Clientes</b>.</p>';
+  }
 }
 function aplicarTemaVisual(tema){
   document.body.dataset.tema=tema;
@@ -66,7 +76,7 @@ if($('btnSairBoas')) $('btnSairBoas').onclick=()=>{ token=''; localStorage.remov
 const FOTO_FALLBACK={"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600","Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600","Batatas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600","Bolo":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600","Bolo de Chocolate":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600","Batido":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600","Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600","Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600","Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600","Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600","Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600","Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600","Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=600","Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600","Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600","Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600","Frango Assado":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600","Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600","Cachorro":"https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=600","Churrasco":"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600"};
 function fotoFix(p){ if(p.foto) return p.foto; for(const k of Object.keys(FOTO_FALLBACK).sort((a,b)=>b.length-a.length)){ if(p.nome.toLowerCase().includes(k.toLowerCase())) return FOTO_FALLBACK[k]; } return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"; }
 async function loadProducts(){ try{ products=await api('/api/products'); }catch(e){ return; } const q=(($('busca')&&$('busca').value)||'').toLowerCase(); if(!$('grid')) return; $('grid').innerHTML=products.filter(p=>p.nome.toLowerCase().includes(q)).map(p=>`<div class="prod"><img src="${fotoFix(p)}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600'"><h3>${p.nome}</h3><p>${p.categoria}</p><p class="price">${p.preco} MT</p><button onclick="addCart(${p.id})" ${!p.disponivel?'disabled':''}>Adicionar</button></div>`).join(''); }
-function addCart(id){ const p=products.find(x=>x.id===id); const ex=cart.find(x=>x.produto_id===id); if(ex) ex.qtd++; else cart.push({produto_id:id,qtd:1}); renderCart(); alert(p.nome+' adicionado'); }
+function addCart(id){ if(me && (me.is_admin || me.tipo==='Funcionário')) return alert('🚫 Admin / Funcionário não pode usar Carrinho. Carrinho é só para Cliente.'); const p=products.find(x=>x.id===id); const ex=cart.find(x=>x.produto_id===id); if(ex) ex.qtd++; else cart.push({produto_id:id,qtd:1}); renderCart(); alert(p.nome+' adicionado'); }
 function renderCart(){ if(!$('cartCount')) return; $('cartCount').textContent=cart.reduce((s,x)=>s+x.qtd,0); if(!$('cartList')) return; let tot=0; $('cartList').innerHTML=cart.map((it,i)=>{const p=products.find(x=>x.id===it.produto_id); if(!p) return ''; tot+=p.preco*it.qtd; return `<p>${p.nome} x ${it.qtd} = ${p.preco*it.qtd} MT <button onclick="cart.splice(${i},1);renderCart()">Remover</button></p>`}).join('')||'<p>Carrinho vazio</p>'; if($('cartTotal')) $('cartTotal').innerHTML=`<b>Total: ${tot} MT</b>`; }
 if($('busca')) $('busca').oninput=loadProducts;
 if($('tabEntrar')){ $('tabEntrar').onclick=()=>{ $('tabEntrar').classList.add('active'); $('tabCriar').classList.remove('active'); $('formEntrar').classList.remove('hidden'); $('formCriar').classList.add('hidden'); }; $('tabCriar').onclick=()=>{ $('tabCriar').classList.add('active'); $('tabEntrar').classList.remove('active'); $('formCriar').classList.remove('hidden'); $('formEntrar').classList.add('hidden'); }; const hoje=new Date(); const meses=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']; if($('authData')) $('authData').textContent=hoje.getDate()+' de '+meses[hoje.getMonth()]+' de '+hoje.getFullYear(); }
@@ -88,6 +98,7 @@ if($('btnLocal')) $('btnLocal').onclick=()=>{
   }, ()=>alert('Negaste a localização. Escreve à mão ou cola link do Google Maps.'));
 };
 if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{
+  if(me && (me.is_admin || me.tipo==='Funcionário')) return alert('🚫 Admin / Funcionário não pode fazer encomenda. Encomenda é só para Cliente.');
   if(!cart.length) return alert('Carrinho vazio');
   if(!me || !me.nome || !me.telefone) return alert('Tens de te Cadastrar primeiro com Nome + Número + Localização + Email para fazer encomenda!');
   const loc=$('entLocal').value || me.bairro;
@@ -100,7 +111,12 @@ if($('btnConfirmar')) $('btnConfirmar').onclick=async()=>{
     cart=[]; renderCart(); loadProducts(); show('meus'); loadMeus();
   }catch(e){ if($('cartMsg')) $('cartMsg').textContent=e.message }
 };
+function abrirRecibo(x){
+  if(x.venda_id) window.open('/api/recibo/venda/'+x.venda_id+'?token='+token,'_blank');
+  else window.open('/api/recibo/pedido/'+x.id+'?token='+token,'_blank');
+}
 async function loadMeus(){
+  if(me && (me.is_admin || me.tipo==='Funcionário')) return;
   try{
     const l=await api('/api/pedidos/meus');
     $('meusList').innerHTML=l.map(x=>`
@@ -108,6 +124,7 @@ async function loadMeus(){
       <span>${x.itens} = ${x.total} MT - ${x.pagamento}</span>
       <span>📍 ${x.localizacao||''} ${x.mapa_link?`<a href="${x.mapa_link}" target="_blank">Ver no Google Maps 🗺️</a>`:''}</span>
       <span>${x.data}</span></div>
+      <button onclick="abrirRecibo({id:${x.id},venda_id:${x.venda_id||0}})">🧾 Imprimir Recibo</button>
       ${x.estado.includes('Cancelado')?'':`<button onclick="cancelarMeu(${x.id})" style="background:#b00020">Cancelar Encomenda</button>`}
       </div>`).join('')||'<p>Sem pedidos. Faz tua primeira encomenda no Menu!</p>';
   }catch(e){}
@@ -129,12 +146,13 @@ async function loadEncomendas(){
         <br><button onclick="navigator.clipboard.writeText('${x.mapa_link}');alert('Link copiado! Cola no WhatsApp')">📋 Copiar Link</button>
         <br><iframe src="https://www.google.com/maps?q=${coords}&z=17&output=embed" width="100%" height="180" style="border:0;border-radius:12px;margin-top:6px" loading="lazy"></iframe>
       `: 'Cliente não mandou localização ❌'} - ${x.data}</span></div>
+      <button onclick="abrirRecibo({id:${x.id},venda_id:${x.venda_id||0}})">🧾 Recibo</button>
       <button onclick="confirmarPedido(${x.id})">✅ Confirmar</button>
       <button onclick="cancelarMeu(${x.id})" style="background:#b00020">❌ Cancelar</button></div>`;
     }).join('')||'<p>Sem encomendas</p>';
   }catch(e){}
 }
-async function confirmarPedido(id){ await api('/api/pedidos/'+id+'/confirmar',{method:'POST'}); alert('Pedido confirmado! Cliente já vê a confirmação em Meus Pedidos.'); loadEncomendas(); }
+async function confirmarPedido(id){ await api('/api/pedidos/'+id+'/confirmar',{method:'POST'}); alert('✅ Pedido confirmado! O Cliente já vai receber a notificação de confirmação no telemóvel dele em segundos.'); loadEncomendas(); }
 let fotoProdManual='';
 if($('prFotoFile')) $('prFotoFile').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ fotoProdManual=r.result; if($('prFotoPreview')){ $('prFotoPreview').src=r.result; $('prFotoPreview').style.display='block'; } }; r.readAsDataURL(f); };
 if($('pFotoFile')) $('pFotoFile').onchange=(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('pFoto').value=r.result; if($('perfilFoto')){ $('perfilFoto').src=r.result; $('perfilFoto').style.display='block'; } }; r.readAsDataURL(f); };
@@ -158,6 +176,7 @@ async function loadDash(){
       const pct=Math.round(f.qtd/maxQ*100);
       return `<div class="db-gauge"><div class="donut" style="--p:${pct}%"><span>${pct}%</span></div><p>${n}</p></div>`;
     }).join('');
+    if($('maisVendidosLista')) $('maisVendidosLista').innerHTML=d.mais_vendidos.length? d.mais_vendidos.slice(0,10).map((x,i)=>`<div class="mais-item"><div class="pos ${i===0?'top1':''}">${i+1}º</div><div style="flex:1"><b>${x.produto}</b><br><span>${x.qtd} vezes vendido</span></div><b>${x.qtd} vendas</b></div>`).join('') : '<p>Sem vendas ainda</p>';
     if($('dbByBairro')) $('dbByBairro').innerHTML=todosNomes.slice(0,10).map(n=>{
       const f=d.mais_vendidos.find(x=>x.produto===n)||{qtd:0};
       return `<div class="db-bar"><span style="width:70px">${n}</span><div class="track"><div class="fill" style="width:${f.qtd/maxQ*100}%"></div></div><b>${f.qtd}</b></div>`;
@@ -182,7 +201,7 @@ async function delProd(id){ if(confirm('Apagar produto?')){ await api('/api/prod
 async function loadPessoas(){ try{ const l=await api('/api/pessoas'); $('pessoasList').innerHTML=l.map(x=>`<p>${x.nome} (${x.telefone}) - ${x.tipo} - ${x.active?'Ativo ✅':'Demitido / Bloqueado ❌'} <button onclick="demitir(${x.id})">Demitir</button> <button onclick="reativar(${x.id})">Reativar</button></p>`).join(''); }catch(e){} }
 async function demitir(id){ if(!confirm('Demitir esta pessoa? Ela não vai conseguir entrar.')) return; const r=await api('/api/pessoas/'+id+'/demitir',{method:'POST'}); alert(r.msg); loadPessoas(); }
 async function reativar(id){ await api('/api/pessoas/'+id+'/reativar',{method:'POST'}); alert('Reativado'); loadPessoas(); }
-async function loadPainel(){ try{ const h=await api('/api/historico'); if($('histVendas')) $('histVendas').innerHTML=h.vendas.map(v=>`<p>${v.data} - ${v.cliente} - ${v.produto} x${v.qtd} = ${v.total} MT - ${v.pagamento} - ${v.estado} - Vendedor: ${v.vendedor}</p>`).join('')||'<p>Sem vendas</p>'; if($('histPedidos')) $('histPedidos').innerHTML=h.pedidos.map(p=>`<p>Pedido #${p.id} - ${p.data} - ${p.cliente} - ${p.itens} = ${p.total} MT - ${p.estado} - 📍 ${p.localizacao||''} ${p.mapa_link?`<a href="${p.mapa_link}" target="_blank">Maps</a>`:''}</p>`).join('')||'<p>Sem pedidos</p>'; if($('histCompras')) $('histCompras').innerHTML=(h.compras||[]).map(c=>`<p>${c.data} - Comprou ${c.qtd}x ${c.produto} de ${c.fornecedor} = ${c.total} MT</p>`).join('')||'<p>Sem compras</p>'; if($('histLogs')) $('histLogs').innerHTML=h.logs.map(l=>`<p>${l.data} - ${l.quem} (${l.tipo}) - ${l.acao} - ${l.detalhe}</p>`).join(''); }catch(e){} }
+async function loadPainel(){ try{ const h=await api('/api/historico'); if($('histVendas')) $('histVendas').innerHTML=h.vendas.map(v=>`<p>${v.data} - ${v.cliente} - ${v.produto} x${v.qtd} = ${v.total} MT - ${v.pagamento} - ${v.estado} - Vendedor: ${v.vendedor}</p>`).join('')||'<p>Sem vendas</p>'; if($('histPedidos')) $('histPedidos').innerHTML=h.pedidos.map(p=>`<p>Pedido #${p.id} - ${p.data} - ${p.cliente} - ${p.itens} = ${p.total} MT - ${p.estado} - 📍 ${p.localizacao||''} ${p.mapa_link?`<a href="${p.mapa_link}" target="_blank">Maps</a>`:''} ${p.venda_id?`<button onclick="window.open('/api/recibo/venda/${p.venda_id}?token=${token}','_blank')">Recibo</button>`:''}</p>`).join('')||'<p>Sem pedidos</p>'; if($('histCompras')) $('histCompras').innerHTML=(h.compras||[]).map(c=>`<p>${c.data} - Comprou ${c.qtd}x ${c.produto} de ${c.fornecedor} = ${c.total} MT</p>`).join('')||'<p>Sem compras</p>'; if($('histLogs')) $('histLogs').innerHTML=h.logs.map(l=>`<p>${l.data} - ${l.quem} (${l.tipo}) - ${l.acao} - ${l.detalhe}</p>`).join(''); }catch(e){} }
 if($('btnLimparHist')) $('btnLimparHist').onclick=async()=>{ if(!confirm('Limpar TODA história? Vendas, Pedidos, Compras, Logs vão apagar.')) return; await api('/api/historico/limpar',{method:'POST'}); alert('História limpa!'); loadPainel(); };
 if($('btnAddForn')) $('btnAddForn').onclick=async()=>{ await api('/api/fornecedores',{method:'POST',body:JSON.stringify({nome:$('fNome').value,telefone:$('fTel').value,produto:$('fProd').value,preco_compra:parseFloat($('fPreco').value||0)})}); alert('Fornecedor adicionado'); loadForn(); };
 async function loadForn(){ try{ const l=await api('/api/fornecedores'); $('fornList').innerHTML=l.map(x=>`<p>${x.nome} - ${x.telefone} - Fornece: ${x.produto} - ${x.preco_compra} MT <button onclick="delForn(${x.id})">Apagar</button></p>`).join('')||'<p>Sem fornecedores</p>'; }catch(e){} }
@@ -190,4 +209,67 @@ async function delForn(id){ await api('/api/fornecedores/'+id,{method:'DELETE'})
 if($('btnAddCompra')) $('btnAddCompra').onclick=async()=>{ const forn=$('cForn').value, prod=$('cProd').value, qtd=parseInt($('cQtd').value||0), val=parseFloat($('cValor').value||0); if(!forn||!prod||!qtd) return alert('Preenche Fornecedor, Produto e Quantidade'); const r=await api('/api/compras',{method:'POST',body:JSON.stringify({fornecedor:forn,produto:prod,qtd:qtd,valor_total:val})}); alert(r.msg||'Compra registada'); loadProducts(); loadPainel(); };
 if($('btnFecho')) $('btnFecho').onclick=async()=>{ try{ const r=await api('/api/fecho-diario',{method:'POST'}); if($('fechoResult')) $('fechoResult').innerHTML=`<p>Fecho ${r.data}: Vendas ${r.vendas_total} MT, Pedidos ${r.n_pedidos}, Despesas ${r.despesas_total} MT, Resultado ${r.resultado} MT</p>`; }catch(e){ alert(e.message)} };
 if($('btnExcel')) $('btnExcel').onclick=()=>{ window.open('/api/export/excel?token='+token) };
+let ultimoPedidoId=0;
+async function pedirPermissaoNotificacao(){
+  if(!("Notification" in window)) return;
+  if(Notification.permission==="default") await Notification.requestPermission();
+}
+async function verificarNotificacoes(){
+  if(!me || !(me.is_admin || me.tipo==='Funcionário')) return;
+  try{
+    const n=await api('/api/notificacoes');
+    if($('sinoBadge')){
+      if(n.pendentes>0){ $('sinoBadge').style.display='inline-block'; $('sinoBadge').textContent=n.pendentes; if($('btnSino')) $('btnSino').classList.add('sino-novo'); }
+      else { $('sinoBadge').style.display='none'; if($('btnSino')) $('btnSino').classList.remove('sino-novo'); }
+    }
+    if(ultimoPedidoId!==0 && n.ultimo_id>ultimoPedidoId){
+      const novo=n.ultimos[0];
+      try{ const a=new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg'); a.play(); }catch(e){}
+      if("Notification" in window && Notification.permission==="granted"){ new Notification('🔔 Nova Encomenda TONGA\'S BBQ!',{body:`${novo.cliente} - ${novo.itens} = ${novo.total} MT`}); }
+      alert(`🔔 NOVA ENCOMENDA!\n\nCliente: ${novo.cliente}\n${novo.itens}\nTotal: ${novo.total} MT\n\nVai em Encomendas Clientes para confirmar.`);
+      if($('sinoBox')) $('sinoBox').style.display='block';
+      loadEncomendas();
+    }
+    ultimoPedidoId=n.ultimo_id;
+  }catch(e){}
+}
+if($('btnSino')) $('btnSino').onclick=async()=>{
+  const box=$('sinoBox');
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  try{
+    const n=await api('/api/notificacoes');
+    box.innerHTML=`<h3 style="margin:0 0 10px">🔔 Encomendas Pendentes (${n.pendentes})</h3>` + (n.ultimos.length? n.ultimos.map(x=>`<p><b>Pedido #${x.id} - ${x.cliente}</b><br>${x.itens} = ${x.total} MT<br>${x.data} - ${x.estado}</p>`).join('') : '<p>Sem encomendas pendentes ✅</p>') + `<button onclick="show('encomendas');loadEncomendas();document.getElementById('sinoBox').style.display='none'">Ver Todas as Encomendas →</button>`;
+    box.style.display='block';
+  }catch(e){ box.innerHTML='<p>Sem permissão - só Admin / Funcionário</p>'; box.style.display='block'; }
+};
+let ultimoEstadoCliente="";
+async function verificarStatusCliente(){
+  if(!me) return;
+  if(me.is_admin || me.tipo==='Funcionário') return;
+  try{
+    const l=await api('/api/pedidos/meus');
+    if(!l.length) return;
+    const ultimo=l[0];
+    const estadoAtual=ultimo.id+"|"+ultimo.estado;
+    if(ultimoEstadoCliente!=="" && ultimoEstadoCliente!==estadoAtual){
+      if(ultimo.estado.includes('Confirmado')){
+        try{ const a=new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg'); a.play(); }catch(e){}
+        if("Notification" in window && Notification.permission==="granted"){ new Notification('✅ Encomenda Confirmada! TONGA\'S BBQ',{body:`Pedido #${ultimo.id} - ${ultimo.itens} = ${ultimo.total} MT - Está a ser preparada!`}); }
+        alert(`✅ A TUA ENCOMENDA FOI CONFIRMADA!\n\nPedido #${ultimo.id}\n${ultimo.itens}\nTotal: ${ultimo.total} MT\n\nEstá a ser preparada! Obrigado! 🍔`);
+      }
+      if(ultimo.estado.includes('Cancelado')){
+        try{ const a=new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg'); a.play(); }catch(e){}
+        if("Notification" in window && Notification.permission==="granted"){ new Notification('❌ Encomenda Cancelada - TONGA\'S BBQ',{body:`Pedido #${ultimo.id} foi cancelado.`}); }
+        alert(`❌ A TUA ENCOMENDA FOI CANCELADA\n\nPedido #${ultimo.id}\nFala com o Admin se foi engano.`);
+      }
+      loadMeus();
+    }
+    ultimoEstadoCliente=estadoAtual;
+  }catch(e){}
+}
+pedirPermissaoNotificacao();
+setInterval(verificarNotificacoes, 15000);
+setTimeout(verificarNotificacoes, 3000);
+setInterval(verificarStatusCliente, 10000);
+setTimeout(verificarStatusCliente, 3000);
 nav(); loadMe(); renderCart();
