@@ -57,6 +57,8 @@ class Pedido(Base):
     cliente:Mapped[str]=mapped_column(String(120)); telefone:Mapped[str]=mapped_column(String(30), default="")
     itens:Mapped[str]=mapped_column(Text, default=""); total:Mapped[float]=mapped_column(Float, default=0)
     pagamento:Mapped[str]=mapped_column(String(40), default="Dinheiro"); estado:Mapped[str]=mapped_column(String(30), default="Confirmado")
+    localizacao:Mapped[str]=mapped_column(String(250), default="")
+    mapa_link:Mapped[str]=mapped_column(Text, default="")
     created_at:Mapped[datetime]=mapped_column(DateTime, default=agora)
 class Despesa(Base):
     __tablename__="despesas"
@@ -107,31 +109,7 @@ def normalizar_tipo(t):
     return "Cliente"
 def is_func(u): return u.is_admin or normalizar_tipo(u.tipo)=="Funcionário"
 def boas_vindas(u): return f"Bem-vindo(a) à TONGA'S BBQ, {u.nome}! 🍔 GOOD IS NICE - Obrigado por estares connosco em Matola."
-FOTOS = {
-"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600",
-"Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
-"Batatas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600",
-"Bolo":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600",
-"Bolo de Chocolate":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600",
-"Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600",
-"Batido":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600",
-"Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
-"Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600",
-"Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600",
-"Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600",
-"Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600",
-"Coca":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600",
-"Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=600",
-"Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600",
-"Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600",
-"Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600",
-"Frango Assado":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600",
-"Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600",
-"Cachorro":"https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=600",
-"Churrasco":"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600",
-"Arroz":"https://images.unsplash.com/photo-1516684732162-798a0062be99?w=600",
-"Peixe":"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600"
-}
+FOTOS = {"Água":"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600","Batatas Fritas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600","Batatas":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600","Bolo":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600","Bolo de Chocolate":"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600","Batido Pulso Runner":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600","Batido":"https://images.unsplash.com/photo-1553787499-6f9133860278?w=600","Sumo Cappy":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600","Sumo":"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600","Sumo Natural":"https://images.unsplash.com/photo-1613478223719-2ab802602423?w=600","Hambúrguer":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600","Coca-Cola Lata":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600","Coca":"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=600","Prego":"https://images.unsplash.com/photo-1521390188846-e2a3a97453a0?w=600","Sanduíche / Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600","Sando":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600","Frango":"https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600","Frango Assado":"https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600","Pizza":"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600","Cachorro":"https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=600","Churrasco":"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600","Arroz":"https://images.unsplash.com/photo-1516684732162-798a0062be99?w=600","Peixe":"https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600"}
 def foto_auto(nome, foto=""):
     if foto and foto.strip(): return foto.strip()
     n=(nome or "").lower().strip()
@@ -146,7 +124,6 @@ def init_data():
         if not adm:
             d.add(User(nome="Tongas Admin",telefone=tel,tipo="Admin",password_hash=pwd.hash(senha_admin),is_admin=True)); d.commit()
         else:
-            # CORRIGIDO: não volta a trocar a senha do Admin no restart
             adm.is_admin=True; adm.is_active=True; d.commit()
         if d.query(Product).count()==0:
             dados=[("Água","Bebidas",50,25,100),("Batatas Fritas","Comida",180,80,40),("Bolo","Comida",300,150,15),("Batido Pulso Runner","Bebidas",250,120,20),("Sumo Cappy","Bebidas",150,70,30),("Hambúrguer","Comida",350,180,25),("Coca-Cola Lata","Bebidas",120,60,40),("Sumo Natural","Bebidas",200,90,20),("Prego","Comida",300,150,20),("Sanduíche / Sando","Comida",250,120,20),("Frango","Comida",400,200,20),("Sumo","Bebidas",150,70,25)]
@@ -199,7 +176,7 @@ class StockIn(BaseModel):
 class VendaIn(BaseModel):
     produto_id:int; qtd:int=1; cliente:str="Cliente Balcão"; cliente_tel:str=""; pagamento:str="Dinheiro"; valor_pago:float=0
 class PedidoIn(BaseModel):
-    itens:list; pagamento:str="Dinheiro"
+    itens:list; pagamento:str="Dinheiro"; localizacao:str=""; mapa_link:str=""
 class DespesaIn(BaseModel):
     descricao:str; valor:float; categoria:str="Geral"
 class SenhaIn(BaseModel):
@@ -217,10 +194,12 @@ def register(x:Register, d:Session=Depends(dbdep)):
     ex=d.query(User).filter_by(telefone=tel).first()
     if ex: raise HTTPException(409,"Já tens conta! Vai para Entrar e mete número + senha.")
     if len(x.password)<4: raise HTTPException(400,"Senha curta, usa 4+ caracteres.")
+    if not x.nome.strip(): raise HTTPException(400,"Mete teu nome para te cadastrares.")
+    if not x.bairro.strip(): raise HTTPException(400,"Mete tua localização / bairro para entrega.")
     tipo=normalizar_tipo(x.tipo)
     if tipo=="Admin": tipo="Cliente"
     u=User(nome=x.nome.strip(),telefone=tel,email=x.email,bairro=x.bairro,tipo=tipo,password_hash=pwd.hash(x.password),is_admin=False)
-    d.add(u); d.commit(); log_action(d,u.nome,tipo,"registo",f"{u.nome} - {tel} criou conta {tipo}")
+    d.add(u); d.commit(); log_action(d,u.nome,tipo,"registo",f"{u.nome} - {tel} criou conta {tipo} - Local: {x.bairro} - Email: {x.email}")
     return {"token":make_token(u),"user":{"nome":u.nome,"tipo":u.tipo},"boas_vindas":boas_vindas(u)}
 @app.post("/api/login")
 def login(x:Login, d:Session=Depends(dbdep)):
@@ -285,9 +264,14 @@ def del_p(pid:int, a:User=Depends(admin_only), d:Session=Depends(dbdep)):
 @app.get("/api/pedidos/meus")
 def meus_pedidos(u:User=Depends(current_user), d:Session=Depends(dbdep)):
     lista=d.query(Pedido).filter_by(telefone=u.telefone).order_by(Pedido.created_at.desc()).all() if not is_func(u) else d.query(Pedido).order_by(Pedido.created_at.desc()).all()
-    return [{"id":x.id,"cliente":x.cliente,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
+    return [{"id":x.id,"cliente":x.cliente,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"localizacao":x.localizacao,"mapa_link":x.mapa_link,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
+@app.get("/api/pedidos/todos")
+def todos_pedidos(u:User=Depends(func_only), d:Session=Depends(dbdep)):
+    lista=d.query(Pedido).order_by(Pedido.created_at.desc()).all()
+    return [{"id":x.id,"cliente":x.cliente,"telefone":x.telefone,"itens":x.itens,"total":x.total,"pagamento":x.pagamento,"estado":x.estado,"localizacao":x.localizacao,"mapa_link":x.mapa_link,"data":x.created_at.strftime("%d/%m/%Y %H:%M")} for x in lista]
 @app.post("/api/pedidos")
 def criar_pedido(x:PedidoIn, u:User=Depends(current_user), d:Session=Depends(dbdep)):
+    if not u.nome or not u.telefone: raise HTTPException(400,"Tens de te Cadastrar com Nome + Número + Localização + Email para fazer encomenda.")
     total=0; itens_txt=[]; custo_total=0
     for it in x.itens:
         p=d.get(Product,it.get("produto_id"))
@@ -295,13 +279,27 @@ def criar_pedido(x:PedidoIn, u:User=Depends(current_user), d:Session=Depends(dbd
         q=int(it.get("qtd",1))
         if p.stock<q: raise HTTPException(400,f"Stock insuficiente: {p.nome} só tem {p.stock}")
         p.stock-=q; total+=p.preco*q; custo_total+=p.custo*q; itens_txt.append(f"{p.nome} x{q} = {p.preco*q} MT")
-    ped=Pedido(cliente=u.nome,telefone=u.telefone,itens=" | ".join(itens_txt),total=total,pagamento=x.pagamento,estado="Confirmado")
+    loc=x.localizacao or u.bairro
+    if not loc: raise HTTPException(400,"Mete tua localização para entrega.")
+    ped=Pedido(cliente=u.nome,telefone=u.telefone,itens=" | ".join(itens_txt),total=total,pagamento=x.pagamento,estado="Pendente - A aguardar confirmação",localizacao=loc,mapa_link=x.mapa_link)
     d.add(ped); d.commit()
     cod_aut=str(random.randint(100000,999999)) if "M-PESA" in x.pagamento.upper() or "E-MOLA" in x.pagamento.upper() else ""
     ent="MPESA" if "M-PESA" in x.pagamento.upper() else ("E-MOLA" if "E-MOLA" in x.pagamento.upper() else "")
-    v=Venda(cliente=u.nome,cliente_tel=u.telefone,vendedor="Online",produto="Pedido #"+str(ped.id),qtd=sum(int(i.get("qtd",1)) for i in x.itens),preco_unit=total,total=total,valor_pago=total,troco=0,custo_total=custo_total,lucro=total-custo_total,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=ent,nome_entidade=ent,estado="Pago")
-    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"pedido",f"Pedido #{ped.id}: {ped.itens} = {total} MT")
-    return {"ok":True,"id":ped.id,"venda_id":v.id,"total":total,"msg":f"✅ Pedido #{ped.id} confirmado! Total {total} MT. Obrigado {u.nome}, vais receber confirmação. TONGA'S BBQ"}
+    v=Venda(cliente=u.nome,cliente_tel=u.telefone,vendedor="Online",produto=ped.itens,qtd=sum(int(i.get("qtd",1)) for i in x.itens),preco_unit=total,total=total,valor_pago=total,troco=0,custo_total=custo_total,lucro=total-custo_total,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=ent,nome_entidade=ent,estado="Pago")
+    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"pedido",f"Pedido #{ped.id}: {ped.itens} = {total} MT - Local: {loc} - Mapa: {x.mapa_link}")
+    return {"ok":True,"id":ped.id,"venda_id":v.id,"total":total,"msg":f"✅ Pedido #{ped.id} enviado! Aguarda confirmação do Admin. Local: {loc}. Obrigado {u.nome}!"}
+@app.post("/api/pedidos/{pid}/confirmar")
+def confirmar_pedido(pid:int, u:User=Depends(func_only), d:Session=Depends(dbdep)):
+    p=d.get(Pedido,pid)
+    if not p: raise HTTPException(404,"Não existe")
+    p.estado="✅ Confirmado - A preparar!"; d.commit(); log_action(d,u.nome,u.tipo,"pedido_confirmado",f"Confirmou Pedido #{pid} de {p.cliente} = {p.total} MT - Local: {p.localizacao}"); return {"ok":True,"msg":f"Pedido #{pid} confirmado! Cliente {p.cliente} vai ver a confirmação."}
+@app.post("/api/pedidos/{pid}/cancelar")
+def cancelar_pedido(pid:int, u:User=Depends(current_user), d:Session=Depends(dbdep)):
+    p=d.get(Pedido,pid)
+    if not p: raise HTTPException(404,"Não existe")
+    if not is_func(u) and p.telefone!=u.telefone: raise HTTPException(403,"Não é teu pedido")
+    if "Entregue" in p.estado: raise HTTPException(400,"Já foi entregue, não dá cancelar")
+    p.estado="❌ Cancelado"; d.commit(); log_action(d,u.nome,u.tipo,"pedido_cancelado",f"Cancelou Pedido #{pid} de {p.cliente}"); return {"ok":True,"msg":"Encomenda cancelada"}
 @app.post("/api/vendas")
 def venda(x:VendaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     p=d.get(Product,x.produto_id)
@@ -314,8 +312,7 @@ def venda(x:VendaIn, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     elif "VISA" in pag or "CARTAO" in pag: cod_aut=str(random.randint(100000,999999)); cod_ent="VISA"; nome_ent="VISA"
     else: cod_aut=""; cod_ent=""; nome_ent=""
     v=Venda(cliente=x.cliente,cliente_tel=x.cliente_tel,vendedor=u.nome,produto=p.nome,qtd=x.qtd,preco_unit=p.preco,total=total,valor_pago=valor_pago,troco=troco,custo_total=p.custo*x.qtd,lucro=total-p.custo*x.qtd,pagamento=x.pagamento,codigo_aut=cod_aut,codigo_entidade=cod_ent,nome_entidade=nome_ent,estado="Dívida" if "Fiado" in x.pagamento else "Pago")
-    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"venda",f"{p.nome} x{x.qtd} = {total} MT para {x.cliente}")
-    return {"ok":True,"total":total,"venda_id":v.id,"codigo_aut":cod_aut}
+    d.add(v); d.commit(); log_action(d,u.nome,u.tipo,"venda",f"{p.nome} x{x.qtd} = {total} MT para {x.cliente}"); return {"ok":True,"total":total,"venda_id":v.id,"codigo_aut":cod_aut}
 @app.post("/api/vendas/{vid}/pagar")
 def pagar(vid:int, u:User=Depends(func_only), d:Session=Depends(dbdep)):
     v=d.get(Venda,vid)
@@ -332,8 +329,12 @@ def dash(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
         return {"data":dia.isoformat(),"label":dia.strftime("%d/%m"),"vendas":sum(x.total for x in vs),"lucro":sum(x.lucro for x in vs)-sum(x.valor for x in ds),"n":len(vs)}
     ult7=[soma(hoje-timedelta(days=i)) for i in range(6,-1,-1)]
     cont={}
-    for v in vendas: cont[v.produto]=cont.get(v.produto,0)+v.qtd
-    mais=sorted(cont.items(), key=lambda x:x[1], reverse=True)[:5]
+    for v in vendas:
+        for parte in v.produto.split(" | "):
+            nome_prod=parte.split(" x")[0].strip() if " x" in parte else v.produto
+            if nome_prod.startswith("Pedido"): continue
+            cont[nome_prod]=cont.get(nome_prod,0)+1
+    mais=sorted(cont.items(), key=lambda x:x[1], reverse=True)[:20]
     por_pag={}
     for v in vendas: por_pag[v.pagamento]=por_pag.get(v.pagamento,0)+v.total
     return {"hoje":ult7[-1],"grafico":ult7,"mais_vendidos":[{"produto":k,"qtd":v} for k,v in mais],"por_pagamento":por_pag,"totais":{"clientes":len([x for x in users if x.tipo=="Cliente"]),"funcionarios":len([x for x in users if normalizar_tipo(x.tipo)=="Funcionário"]),"produtos":len(produtos),"indisponiveis":len([p for p in produtos if not p.disponivel or p.stock<=0]),"vendas_total":sum(v.total for v in vendas),"lucro_liquido":sum(v.total for v in vendas)-sum(x.valor for x in despesas),"dividas":sum(v.total for v in vendas if v.estado=="Dívida")},"recentes":[{"id":v.id,"cliente":v.cliente,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado,"data":v.created_at.strftime("%d/%m %H:%M")} for v in sorted(vendas, key=lambda x:x.created_at, reverse=True)[:20]],"alertas":[f"ACABOU: {p.nome}" if p.stock<=0 else f"ESTÁ A ACABAR: {p.nome} - só tem {p.stock}" for p in produtos if p.stock<=p.stock_minimo]}
@@ -343,11 +344,10 @@ def historico(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
     pedidos=d.query(Pedido).order_by(Pedido.created_at.desc()).limit(200).all()
     compras=d.query(Compra).order_by(Compra.created_at.desc()).limit(200).all()
     logs=d.query(Log).order_by(Log.created_at.desc()).limit(300).all()
-    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado} for p in pedidos],"compras":[{"id":c.id,"data":c.created_at.strftime("%d/%m/%Y %H:%M"),"fornecedor":c.fornecedor,"produto":c.produto,"qtd":c.qtd,"total":c.valor_total} for c in compras],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
+    return {"vendas":[{"id":v.id,"data":v.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":v.cliente,"vendedor":v.vendedor,"produto":v.produto,"qtd":v.qtd,"total":v.total,"pagamento":v.pagamento,"estado":v.estado} for v in vendas],"pedidos":[{"id":p.id,"data":p.created_at.strftime("%d/%m/%Y %H:%M"),"cliente":p.cliente,"itens":p.itens,"total":p.total,"pagamento":p.pagamento,"estado":p.estado,"localizacao":p.localizacao,"mapa_link":p.mapa_link} for p in pedidos],"compras":[{"id":c.id,"data":c.created_at.strftime("%d/%m/%Y %H:%M"),"fornecedor":c.fornecedor,"produto":c.produto,"qtd":c.qtd,"total":c.valor_total} for c in compras],"logs":[{"data":l.created_at.strftime("%d/%m/%Y %H:%M"),"quem":l.quem,"tipo":l.tipo,"acao":l.acao,"detalhe":l.detalhe} for l in logs]}
 @app.post("/api/historico/limpar")
 def limpar_hist(u:User=Depends(admin_only), d:Session=Depends(dbdep)):
-    d.query(Log).delete(); d.query(Venda).delete(); d.query(Pedido).delete(); d.query(Despesa).delete(); d.query(Compra).delete(); d.query(Fecho).delete(); d.commit()
-    log_action(d,u.nome,"Admin","limpar_historico","Admin limpou toda história do sistema"); return {"ok":True,"msg":"História limpa!"}
+    d.query(Log).delete(); d.query(Venda).delete(); d.query(Pedido).delete(); d.query(Despesa).delete(); d.query(Compra).delete(); d.query(Fecho).delete(); d.commit(); log_action(d,u.nome,"Admin","limpar_historico","Admin limpou toda história do sistema"); return {"ok":True,"msg":"História limpa!"}
 @app.get("/api/financeiro")
 def fin(u:User=Depends(func_only), d:Session=Depends(dbdep)):
     vendas=d.query(Venda).order_by(Venda.created_at.desc()).limit(300).all(); despesas=d.query(Despesa).order_by(Despesa.created_at.desc()).limit(300).all()
